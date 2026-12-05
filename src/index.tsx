@@ -25,11 +25,157 @@ const BASE_BOX_SX = {
   alignItems: 'center'
 } as const
 
+const getEffectiveLength = (length: number, groups?: number[]) => {
+  if (!Array.isArray(groups) || groups.length === 0) {
+    return length
+  }
+
+  return groups.reduce((total, size) => {
+    return total + size
+  }, 0)
+}
+
+const getGroupEndIndexes = (groups?: number[]) => {
+  const indexes = new Set<number>()
+
+  if (!Array.isArray(groups) || groups.length <= 1) {
+    return indexes
+  }
+
+  let runningSum = 0
+
+  for (let groupIndex = 0; groupIndex < groups.length - 1; groupIndex += 1) {
+    runningSum += groups[groupIndex]
+    indexes.add(runningSum - 1)
+  }
+
+  return indexes
+}
+
+const formatGroupedValue = (
+  rawValue: string,
+  groups: number[],
+  separatorStr: string
+) => {
+  const parts: string[] = []
+  let offset = 0
+
+  for (const groupSize of groups) {
+    if (offset >= rawValue.length) {
+      break
+    }
+
+    parts.push(rawValue.slice(offset, offset + groupSize))
+    offset += groupSize
+  }
+
+  return parts.join(separatorStr)
+}
+
+const getSeparatorConfig = ({
+  groups,
+  separator,
+  includeSeparatorInValue
+}: {
+  groups?: number[]
+  separator?: React.ReactNode
+  includeSeparatorInValue: boolean
+}) => {
+  const hasGroups = Array.isArray(groups) && groups.length > 0
+  const separatorStr = typeof separator === 'string' ? separator : ''
+  const shouldIncludeSeparator =
+    includeSeparatorInValue &&
+    hasGroups &&
+    groups.length > 1 &&
+    separatorStr.length > 0
+
+  const stripSeparator = (inputValue: string) => {
+    return shouldIncludeSeparator
+      ? inputValue.split(separatorStr).join('')
+      : inputValue
+  }
+
+  const formatOutputValue = (rawValue: string) => {
+    if (!shouldIncludeSeparator || !groups) {
+      return rawValue
+    }
+
+    return formatGroupedValue(rawValue, groups, separatorStr)
+  }
+
+  return {
+    stripSeparator,
+    formatOutputValue
+  }
+}
+
+const matchIsCharValid = (
+  validateChar: MuiOtpInputProps['validateChar'],
+  character: string,
+  index: number
+) => {
+  return typeof validateChar !== 'function'
+    ? true
+    : validateChar(character, index)
+}
+
+const getCharactersFromItems = (items: { character: string }[]) => {
+  return items.map(({ character }) => {
+    return character
+  })
+}
+
+const focusInputAt = (
+  items: { inputRef: React.RefObject<HTMLInputElement | null> }[],
+  inputIndex: number
+) => {
+  items[inputIndex]?.inputRef.current?.focus()
+}
+
+const selectInputAt = (
+  items: { inputRef: React.RefObject<HTMLInputElement | null> }[],
+  inputIndex: number
+) => {
+  items[inputIndex]?.inputRef.current?.select()
+}
+
+const resolveTextFieldsProps = (
+  TextFieldsProps: MuiOtpInputProps['TextFieldsProps'],
+  index: number
+) => {
+  return typeof TextFieldsProps === 'function'
+    ? TextFieldsProps(index) || {}
+    : TextFieldsProps || {}
+}
+
+const renderGroupSeparator = (
+  separator: React.ReactNode,
+  groupEndIndexes: Set<number>,
+  index: number
+) => {
+  if (
+    separator === undefined ||
+    separator === null ||
+    !groupEndIndexes.has(index)
+  ) {
+    return null
+  }
+
+  return (
+    <Box component="span" className="MuiOtpInput-Separator">
+      {separator}
+    </Box>
+  )
+}
+
 const MuiOtpInput = React.forwardRef(
   (props: MuiOtpInputProps, propRef: MuiOtpInputProps['ref']) => {
     const {
       value = '',
       length = 4,
+      groups,
+      separator,
+      includeSeparatorInValue = false,
       autoFocus = false,
       onChange,
       TextFieldsProps,
@@ -40,14 +186,25 @@ const MuiOtpInput = React.forwardRef(
       sx,
       ...restBoxProps
     } = props
+
+    const effectiveLength = getEffectiveLength(length, groups)
+    const groupEndIndexes = getGroupEndIndexes(groups)
+    const { stripSeparator, formatOutputValue } = getSeparatorConfig({
+      groups,
+      separator,
+      includeSeparatorInValue
+    })
+
     const initialValue = React.useRef(value)
     const onCallbackEvent = useEvent(onComplete)
 
     const matchIsCompletedEvent = useEvent((filledStrings: string) => {
-      const finalValue = filledStrings.slice(0, length)
+      const rawValue = stripSeparator(filledStrings).slice(0, effectiveLength)
+      const finalValue = formatOutputValue(rawValue)
 
       return {
-        isCompleted: finalValue.length === length,
+        isCompleted: rawValue.length === effectiveLength,
+        rawLength: rawValue.length,
         finalValue
       }
     })
@@ -60,11 +217,13 @@ const MuiOtpInput = React.forwardRef(
       if (isCompleted) {
         onCallbackEvent(finalValue)
       }
-    }, [length, onCallbackEvent, matchIsCompletedEvent])
+    }, [effectiveLength, onCallbackEvent, matchIsCompletedEvent])
 
-    const valueSplitted = getFilledArray(length as number, (_, index) => {
+    const rawInputValue = stripSeparator(value as string)
+
+    const valueSplitted = getFilledArray(effectiveLength, (_, index) => {
       return {
-        character: (value as string)[index] || '',
+        character: rawInputValue[index] || '',
         inputRef: React.createRef<HTMLInputElement>()
       }
     })
@@ -75,46 +234,26 @@ const MuiOtpInput = React.forwardRef(
       })
     }
 
-    const getCharactersSplitted = () => {
-      return valueSplitted.map(({ character }) => {
-        return character
-      })
-    }
-
     const replaceCharOfValue = (charIndex: number, charValue: string) => {
       const newValueSplitted = updateIndex(
-        getCharactersSplitted(),
+        getCharactersFromItems(valueSplitted),
         charIndex,
         charValue
       )
 
-      return joinArrayStrings(newValueSplitted)
-    }
-
-    const focusInputByIndex = (inputIndex: number) => {
-      valueSplitted[inputIndex]?.inputRef.current?.focus()
-    }
-
-    const selectInputByIndex = (inputIndex: number) => {
-      valueSplitted[inputIndex]?.inputRef.current?.select()
+      return formatOutputValue(joinArrayStrings(newValueSplitted))
     }
 
     const manageCaretForNextInput = (currentInputIndex: number) => {
-      if (currentInputIndex + 1 === length) {
+      if (currentInputIndex + 1 === effectiveLength) {
         return
       }
 
       if (valueSplitted[currentInputIndex + 1].character) {
-        selectInputByIndex(currentInputIndex + 1)
+        selectInputAt(valueSplitted, currentInputIndex + 1)
       } else {
-        focusInputByIndex(currentInputIndex + 1)
+        focusInputAt(valueSplitted, currentInputIndex + 1)
       }
-    }
-
-    const matchIsCharIsValid = (character: string, index: number) => {
-      return typeof validateChar !== 'function'
-        ? true
-        : validateChar(character, index)
     }
 
     const handleOneInputChange = (
@@ -123,7 +262,7 @@ const MuiOtpInput = React.forwardRef(
       const currentInputIndex = getIndexByInputElement(event.target)
 
       if (currentInputIndex === 0 && event.target.value.length > 1) {
-        const { finalValue, isCompleted } = matchIsCompletedEvent(
+        const { finalValue, isCompleted, rawLength } = matchIsCompletedEvent(
           event.target.value
         )
         onChange?.(finalValue)
@@ -132,7 +271,7 @@ const MuiOtpInput = React.forwardRef(
           onComplete?.(finalValue)
         }
 
-        selectInputByIndex(finalValue.length - 1)
+        selectInputAt(valueSplitted, rawLength - 1)
 
         return
       }
@@ -140,7 +279,10 @@ const MuiOtpInput = React.forwardRef(
       const initialChar = event.target.value[0] || ''
       let character = initialChar
 
-      if (character && !matchIsCharIsValid(character, currentInputIndex)) {
+      if (
+        character &&
+        !matchIsCharValid(validateChar, character, currentInputIndex)
+      ) {
         character = ''
       }
 
@@ -148,20 +290,21 @@ const MuiOtpInput = React.forwardRef(
 
       onChange?.(newValue)
 
-      const { isCompleted, finalValue } = matchIsCompletedEvent(newValue)
+      const { isCompleted, finalValue, rawLength } =
+        matchIsCompletedEvent(newValue)
 
       if (isCompleted) {
         onComplete?.(finalValue)
       }
 
       if (character !== '') {
-        if (newValue.length - 1 < currentInputIndex) {
-          selectInputByIndex(newValue.length)
+        if (rawLength - 1 < currentInputIndex) {
+          selectInputAt(valueSplitted, rawLength)
         } else {
           manageCaretForNextInput(currentInputIndex)
         }
-      } else if (initialChar === '' && newValue.length <= currentInputIndex) {
-        selectInputByIndex(currentInputIndex - 1)
+      } else if (initialChar === '' && rawLength <= currentInputIndex) {
+        selectInputAt(valueSplitted, currentInputIndex - 1)
       }
     }
 
@@ -181,62 +324,63 @@ const MuiOtpInput = React.forwardRef(
         if (!inputElement.value) {
           event.preventDefault()
 
-          selectInputByIndex(currentInputIndex - 1)
+          selectInputAt(valueSplitted, currentInputIndex - 1)
         } else if (isCaretBeforeChar) {
           event.preventDefault()
 
           const newValue = replaceCharOfValue(currentInputIndex, '')
           onChange?.(newValue)
 
-          if (newValue.length <= currentInputIndex) {
-            selectInputByIndex(currentInputIndex - 1)
+          if (stripSeparator(newValue).length <= currentInputIndex) {
+            selectInputAt(valueSplitted, currentInputIndex - 1)
           }
         }
       } else if (KEYBOARD_KEY.left === event.key) {
         event.preventDefault()
-        selectInputByIndex(currentInputIndex - 1)
+        selectInputAt(valueSplitted, currentInputIndex - 1)
       } else if (KEYBOARD_KEY.right === event.key) {
         event.preventDefault()
-        selectInputByIndex(currentInputIndex + 1)
+        selectInputAt(valueSplitted, currentInputIndex + 1)
       } else if (KEYBOARD_KEY.home === event.key) {
         event.preventDefault()
-        selectInputByIndex(0)
+        selectInputAt(valueSplitted, 0)
       } else if (KEYBOARD_KEY.end === event.key) {
         event.preventDefault()
-        selectInputByIndex(valueSplitted.length - 1)
+        selectInputAt(valueSplitted, valueSplitted.length - 1)
       }
     }
 
     const handleOneInputPaste = (
       event: React.ClipboardEvent<HTMLDivElement>
     ) => {
-      const content = event.clipboardData.getData('text/plain')
+      const content = stripSeparator(event.clipboardData.getData('text/plain'))
       const inputElement = event.target as HTMLInputElement
       const currentInputIndex = valueSplitted.findIndex(
         ({ character, inputRef }) => {
           return character === '' || inputRef.current === inputElement
         }
       )
-      const currentCharacter = getCharactersSplitted()
+      const currentCharacter = getCharactersFromItems(valueSplitted)
 
       const characters = mergeArrayStringFromIndex(
         currentCharacter,
         split(content),
         currentInputIndex
       ).map((character, index) => {
-        return matchIsCharIsValid(character, index) ? character : ''
+        return matchIsCharValid(validateChar, character, index) ? character : ''
       })
 
-      const newValue = joinArrayStrings(characters)
+      const rawNewValue = joinArrayStrings(characters)
+      const newValue = formatOutputValue(rawNewValue)
       onChange?.(newValue)
 
       const { isCompleted, finalValue } = matchIsCompletedEvent(newValue)
 
       if (isCompleted) {
         onComplete?.(finalValue)
-        selectInputByIndex(length - 1)
+        selectInputAt(valueSplitted, effectiveLength - 1)
       } else {
-        selectInputByIndex(newValue.length)
+        selectInputAt(valueSplitted, rawNewValue.length)
       }
     }
 
@@ -271,42 +415,42 @@ const MuiOtpInput = React.forwardRef(
             onBlur: TextFieldOnBlur,
             inputRef: TextFieldInputRef,
             ...restTextFieldsProps
-          } = typeof TextFieldsProps === 'function'
-            ? TextFieldsProps(index) || {}
-            : TextFieldsProps || {}
+          } = resolveTextFieldsProps(TextFieldsProps, index)
 
           return (
-            <TextFieldBox
-              // eslint-disable-next-line jsx-a11y/no-autofocus -- OTP input requires autoFocus on first field for usability
-              autoFocus={autoFocus ? index === 0 : false}
-              autoComplete="one-time-code"
-              value={character}
-              inputRef={mergeRefs([inputRef, TextFieldInputRef])}
-              className={`MuiOtpInput-TextField MuiOtpInput-TextField-${
-                index + 1
-              } ${TextFieldClassName || ''}`}
-              onPaste={(event) => {
-                event.preventDefault()
-                handleOneInputPaste(event)
-                onPaste?.(event)
-              }}
-              onFocus={(event) => {
-                event.preventDefault()
-                event.target.select()
-                onFocus?.(event)
-              }}
-              onChange={handleOneInputChange}
-              onKeyDown={(event) => {
-                handleOneInputKeyDown(event)
-                onKeyDown?.(event)
-              }}
-              onBlur={(event) => {
-                TextFieldOnBlur?.(event)
-                handleBlur(event)
-              }}
-              key={index}
-              {...restTextFieldsProps}
-            />
+            <React.Fragment key={index}>
+              <TextFieldBox
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- OTP input requires autoFocus on first field for usability
+                autoFocus={autoFocus ? index === 0 : false}
+                autoComplete="one-time-code"
+                value={character}
+                inputRef={mergeRefs([inputRef, TextFieldInputRef])}
+                className={`MuiOtpInput-TextField MuiOtpInput-TextField-${
+                  index + 1
+                } ${TextFieldClassName || ''}`}
+                onPaste={(event) => {
+                  event.preventDefault()
+                  handleOneInputPaste(event)
+                  onPaste?.(event)
+                }}
+                onFocus={(event) => {
+                  event.preventDefault()
+                  event.target.select()
+                  onFocus?.(event)
+                }}
+                onChange={handleOneInputChange}
+                onKeyDown={(event) => {
+                  handleOneInputKeyDown(event)
+                  onKeyDown?.(event)
+                }}
+                onBlur={(event) => {
+                  TextFieldOnBlur?.(event)
+                  handleBlur(event)
+                }}
+                {...restTextFieldsProps}
+              />
+              {renderGroupSeparator(separator, groupEndIndexes, index)}
+            </React.Fragment>
           )
         })}
       </Box>
