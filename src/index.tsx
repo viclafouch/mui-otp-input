@@ -1,5 +1,5 @@
 import React from 'react'
-import TextFieldBox from '@components/TextFieldBox/TextFieldBox'
+import { TextFieldBox } from '@components/text-field-box/text-field-box'
 import Box from '@mui/material/Box'
 import { KEYBOARD_KEY } from '@shared/constants/event'
 import {
@@ -10,7 +10,7 @@ import {
 } from '@shared/helpers/array'
 import { mergeRefs } from '@shared/helpers/react'
 import { split } from '@shared/helpers/string'
-import { useEvent } from '@shared/hooks/useEvent'
+import { useEvent } from '@shared/hooks/use-event'
 import type { MuiOtpInputProps } from './index.types'
 
 export type { MuiOtpInputProps }
@@ -25,9 +25,10 @@ const BASE_BOX_SX = {
   alignItems: 'center'
 } as const
 
+// oxlint-disable-next-line viclafouch/no-forward-ref -- React 18 is a supported peer and gives no ref prop to a function component
 const MuiOtpInput = React.forwardRef(
-  (props: MuiOtpInputProps, propRef: MuiOtpInputProps['ref']) => {
-    const {
+  (
+    {
       value = '',
       length = 4,
       autoFocus = false,
@@ -39,9 +40,13 @@ const MuiOtpInput = React.forwardRef(
       onBlur,
       sx,
       ...restBoxProps
-    } = props
+    }: MuiOtpInputProps,
+    propRef: MuiOtpInputProps['ref']
+  ) => {
     const initialValue = React.useRef(value)
-    const onCallbackEvent = useEvent(onComplete)
+    const onCallbackEvent = useEvent((finalValue: string) => {
+      onComplete?.(finalValue)
+    })
 
     const matchIsCompletedEvent = useEvent((filledStrings: string) => {
       const finalValue = filledStrings.slice(0, length)
@@ -58,13 +63,14 @@ const MuiOtpInput = React.forwardRef(
       )
 
       if (isCompleted) {
+        // oxlint-disable-next-line react-doctor/no-pass-data-to-parent -- public behaviour: onComplete also fires on mount when the initial value is already complete
         onCallbackEvent(finalValue)
       }
     }, [length, onCallbackEvent, matchIsCompletedEvent])
 
-    const valueSplitted = getFilledArray(length as number, (_, index) => {
+    const valueSplitted = getFilledArray(length, (_, index) => {
       return {
-        character: (value as string)[index] || '',
+        character: value[index] || '',
         inputRef: React.createRef<HTMLInputElement>()
       }
     })
@@ -168,6 +174,7 @@ const MuiOtpInput = React.forwardRef(
     const handleOneInputKeyDown = (
       event: React.KeyboardEvent<HTMLDivElement>
     ) => {
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the keydown of a TextField bubbles from its native input
       const inputElement = event.target as HTMLInputElement
       const startPos = inputElement.selectionStart
       const endPos = inputElement.selectionEnd
@@ -211,10 +218,9 @@ const MuiOtpInput = React.forwardRef(
       event: React.ClipboardEvent<HTMLDivElement>
     ) => {
       const content = event.clipboardData.getData('text/plain')
-      const inputElement = event.target as HTMLInputElement
       const currentInputIndex = valueSplitted.findIndex(
         ({ character, inputRef }) => {
-          return character === '' || inputRef.current === inputElement
+          return character === '' || inputRef.current === event.target
         }
       )
       const currentCharacter = getCharactersSplitted()
@@ -241,7 +247,7 @@ const MuiOtpInput = React.forwardRef(
     }
 
     const handleBlur = (
-      event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
+      event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
     ) => {
       const anInputIsFocused = valueSplitted.some(({ inputRef }) => {
         return inputRef.current === event.relatedTarget
@@ -272,12 +278,12 @@ const MuiOtpInput = React.forwardRef(
             inputRef: TextFieldInputRef,
             ...restTextFieldsProps
           } = typeof TextFieldsProps === 'function'
-            ? TextFieldsProps(index) || {}
-            : TextFieldsProps || {}
+            ? (TextFieldsProps(index) ?? {})
+            : (TextFieldsProps ?? {})
 
           return (
             <TextFieldBox
-              // eslint-disable-next-line jsx-a11y/no-autofocus -- OTP input requires autoFocus on first field for usability
+              // oxlint-disable-next-line jsx-a11y/no-autofocus -- OTP input requires autoFocus on first field for usability
               autoFocus={autoFocus ? index === 0 : false}
               autoComplete="one-time-code"
               value={character}
@@ -304,6 +310,7 @@ const MuiOtpInput = React.forwardRef(
                 TextFieldOnBlur?.(event)
                 handleBlur(event)
               }}
+              // oxlint-disable-next-line react/no-array-index-key -- a cell has no identity but its position
               key={index}
               {...restTextFieldsProps}
             />

@@ -7,9 +7,13 @@ import { MuiOtpInput } from './index'
 export default {
   title: 'MuiOtpInput',
   component: MuiOtpInput
-} as Meta<typeof MuiOtpInput>
+} satisfies Meta<typeof MuiOtpInput>
 
 const theme = createTheme()
+
+const handleComplete = (finalValue: string) => {
+  action('onCompete')(finalValue)
+}
 
 export const Primary: StoryFn<typeof MuiOtpInput> = () => {
   const [value, setValue] = React.useState<string>('123456')
@@ -18,15 +22,11 @@ export const Primary: StoryFn<typeof MuiOtpInput> = () => {
     setValue(newValue)
   }
 
-  const handleComplete = (finalValue: string) => {
-    action('onCompete')(finalValue)
-  }
-
   return (
     <ThemeProvider theme={theme}>
       <MuiOtpInput
         length={5}
-        // eslint-disable-next-line jsx-a11y/no-autofocus -- intentional for story demo
+        // oxlint-disable-next-line jsx-a11y/no-autofocus -- intentional for story demo
         autoFocus
         sx={{ width: 300, gap: 1 }}
         onComplete={handleComplete}

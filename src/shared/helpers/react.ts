@@ -1,7 +1,6 @@
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function mergeRefs<T = any>(
-  refs: (React.RefObject<T> | React.Ref<T> | undefined | null)[]
-): React.RefCallback<T> {
+export function mergeRefs<Instance>(
+  refs: (React.RefObject<Instance> | React.Ref<Instance> | undefined | null)[]
+): React.RefCallback<Instance> {
   return (value) => {
     for (const ref of refs) {
       if (typeof ref === 'function') {

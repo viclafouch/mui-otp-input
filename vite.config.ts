@@ -7,13 +7,14 @@ import pkg from './package.json' with { type: 'json' }
 const external = [
   ...Object.keys(pkg.peerDependencies ?? {}),
   'react/jsx-runtime',
-  /^@mui\/material\//
+  /^@mui\/material\//u
 ]
 
 export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    setupFiles: ['@testing-library/jest-dom/vitest'],
     exclude: [...configDefaults.exclude, '**/dist/**']
   },
   resolve: {

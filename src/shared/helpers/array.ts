@@ -1,28 +1,31 @@
-export function getFilledArray<T extends (v: number, k: number) => unknown>(
+export function getFilledArray<Item>(
   range: number,
-  mapfn: T
-): ReturnType<T>[] {
-  return range <= 0
-    ? []
-    : (Array.from({ length: range }, mapfn) as ReturnType<T>[])
+  mapItem: (value: unknown, index: number) => Item
+): Item[] {
+  return range <= 0 ? [] : Array.from({ length: range }, mapItem)
 }
 
-export function updateIndex<T extends unknown[]>(
-  array: T,
+export function updateIndex<Item>(
+  array: Item[],
   indexItem: number,
-  item: T[keyof T]
-): T {
+  item: Item
+): Item[] {
   return array.map((chipItem, index) => {
     return indexItem === index ? item : chipItem
-  }) as T
+  })
 }
 
 export function joinArrayStrings(array: readonly string[]): string {
   return array.join('')
 }
 
-export function append<T extends unknown[]>(array: T, item: T[keyof T]): T {
-  return [...array, item] as T
+export function append<Item>(array: Item[], item: Item): Item[] {
+  return [...array, item]
+}
+
+type MergedCharacters = {
+  characters: string[]
+  restArrayMerged: readonly string[]
 }
 
 export function mergeArrayStringFromIndex(
@@ -30,10 +33,8 @@ export function mergeArrayStringFromIndex(
   arrayToMerge: readonly string[],
   fromIndex: number
 ): string[] {
-  return array.reduce(
-    (accumulator, currentValue, index) => {
-      const { characters, restArrayMerged } = accumulator
-
+  return array.reduce<MergedCharacters>(
+    ({ characters, restArrayMerged }, currentValue, index) => {
       if (index < fromIndex) {
         return {
           restArrayMerged,
@@ -51,7 +52,7 @@ export function mergeArrayStringFromIndex(
     },
     {
       restArrayMerged: arrayToMerge,
-      characters: [] as string[]
+      characters: []
     }
   ).characters
 }

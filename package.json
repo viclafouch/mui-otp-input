@@ -1,17 +1,32 @@
 {
   "name": "mui-one-time-password-input",
+  "version": "7.0.0",
   "description": "A One-Time Password input designed for the React library MUI",
-  "author": "Victor de la Fouchardiere <victor.delafouchardiere@gmail.com> (https://github.com/viclafouch)",
-  "license": "MIT",
+  "keywords": [
+    "form",
+    "input",
+    "javascript",
+    "material",
+    "mui",
+    "otp",
+    "password",
+    "react",
+    "typescript"
+  ],
+  "homepage": "https://viclafouch.github.io/mui-otp-input",
   "bugs": {
     "url": "https://github.com/viclafouch/mui-otp-input/issues"
   },
-  "homepage": "https://viclafouch.github.io/mui-otp-input",
-  "type": "module",
-  "version": "7.0.0",
+  "license": "MIT",
+  "author": "Victor de la Fouchardiere <victor.delafouchardiere@gmail.com> (https://github.com/viclafouch)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/viclafouch/mui-otp-input.git"
+  },
   "files": [
     "dist"
   ],
+  "type": "module",
   "main": "./dist/mui-one-time-password-input.es.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -21,25 +36,12 @@
       "default": "./dist/mui-one-time-password-input.es.js"
     }
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/viclafouch/mui-otp-input.git"
-  },
-  "keywords": [
-    "react",
-    "typescript",
-    "input",
-    "mui",
-    "javascript",
-    "material",
-    "otp",
-    "form",
-    "password"
-  ],
   "scripts": {
     "build": "pnpm lint && pnpm test -- run && vite build",
-    "lint": "npx tsc --noEmit && eslint",
-    "lint:fix": "pnpm lint --fix",
+    "lint": "npx tsc --noEmit && oxlint",
+    "lint:fix": "oxlint --fix && oxfmt",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test": "vitest",
@@ -47,13 +49,33 @@
     "coverage": "vitest run --coverage",
     "prepare": "husky"
   },
-  "standard-version": {
-    "scripts": {
-      "prerelease": "npm run build"
-    },
-    "skip": {
-      "changelog": true
-    }
+  "devDependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^9.0.0",
+    "@storybook/addon-docs": "^10.3.3",
+    "@storybook/addon-links": "^10.3.3",
+    "@storybook/react": "^10.3.3",
+    "@storybook/react-vite": "^10.3.3",
+    "@testing-library/jest-dom": "^6.9",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^25.5.0",
+    "@viclafouch/oxc-config": "3.0.0",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint-plugin-storybook": "10.3.3",
+    "eslint-plugin-testing-library": "^7.16.3",
+    "husky": "^9.1.7",
+    "jsdom": "^29.0.1",
+    "oxfmt": "~0.78.0",
+    "oxlint": "~1.93.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "standard-version": "^9.5.0",
+    "storybook": "^10.3.3",
+    "typescript": "^5.9",
+    "vite": "^8.0.3",
+    "vite-plugin-dts": "^4.5.4",
+    "vitest": "^4.1.2"
   },
   "peerDependencies": {
     "@emotion/react": "^11.13.0",
@@ -68,30 +90,12 @@
       "optional": true
     }
   },
-  "devDependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/material": "^9.0.0",
-    "@storybook/addon-docs": "^10.3.3",
-    "@storybook/addon-links": "^10.3.3",
-    "@storybook/react": "^10.3.3",
-    "@storybook/react-vite": "^10.3.3",
-    "@testing-library/jest-dom": "^6.9",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.1",
-    "@types/node": "^25.5.0",
-    "@viclafouch/eslint-config-viclafouch": "5.3.0",
-    "@vitejs/plugin-react": "^6.0.1",
-    "eslint": "^9",
-    "eslint-plugin-storybook": "10.3.3",
-    "husky": "^9.1.7",
-    "jsdom": "^29.0.1",
-    "prettier": "^3.8",
-    "standard-version": "^9.5.0",
-    "storybook": "^10.3.3",
-    "typescript": "^5.9",
-    "vite": "^8.0.3",
-    "vite-plugin-dts": "^4.5.4",
-    "vitest": "^4.1.2"
+  "standard-version": {
+    "scripts": {
+      "prerelease": "npm run build"
+    },
+    "skip": {
+      "changelog": true
+    }
   }
 }

@@ -2,48 +2,52 @@ import React from 'react'
 import { expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MuiOtpInput } from './index'
-import * as testUtils from './testUtils'
-import '@testing-library/jest-dom/vitest'
+import { getInputElementByIndex } from './test-utils'
+
+const DEFAULT_LENGTH = 4
 
 describe('components/MuiOtpInput', () => {
-  test('should not crash', () => {
+  it('should not crash', () => {
+    expect(() => {
+      return render(<MuiOtpInput />)
+    }).not.toThrow()
+  })
+
+  it('should display 4 inputs by default', () => {
     render(<MuiOtpInput />)
+    expect(screen.getAllByRole('textbox')).toHaveLength(DEFAULT_LENGTH)
   })
 
-  test('should display 4 inputs by default', () => {
-    render(<MuiOtpInput />)
-    expect(screen.getAllByRole('textbox').length).toBe(4)
+  it('should display n inputs according to the length prop', () => {
+    const length = DEFAULT_LENGTH + 1
+    render(<MuiOtpInput length={length} />)
+    expect(screen.getAllByRole('textbox')).toHaveLength(length)
   })
 
-  test('should display n inputs according to the length prop', () => {
-    render(<MuiOtpInput length={5} />)
-    expect(screen.getAllByRole('textbox').length).toBe(5)
-  })
-
-  test('should split value into different inputs', () => {
+  it('should split value into different inputs', () => {
     render(<MuiOtpInput value="abcd" />)
-    expect(testUtils.getInputElementByIndex(0).value).toBe('a')
-    expect(testUtils.getInputElementByIndex(1).value).toBe('b')
-    expect(testUtils.getInputElementByIndex(2).value).toBe('c')
-    expect(testUtils.getInputElementByIndex(3).value).toBe('d')
+    expect(getInputElementByIndex(0).value).toBe('a')
+    expect(getInputElementByIndex(1).value).toBe('b')
+    expect(getInputElementByIndex(2).value).toBe('c')
+    expect(getInputElementByIndex(DEFAULT_LENGTH - 1).value).toBe('d')
   })
 
-  test('should split value into different inputs or let empty value', () => {
+  it('should split value into different inputs or let empty value', () => {
     render(<MuiOtpInput value="ab" />)
-    expect(testUtils.getInputElementByIndex(0).value).toBe('a')
-    expect(testUtils.getInputElementByIndex(1).value).toBe('b')
-    expect(testUtils.getInputElementByIndex(2).value).toBe('')
-    expect(testUtils.getInputElementByIndex(3).value).toBe('')
+    expect(getInputElementByIndex(0).value).toBe('a')
+    expect(getInputElementByIndex(1).value).toBe('b')
+    expect(getInputElementByIndex(2).value).toBe('')
+    expect(getInputElementByIndex(DEFAULT_LENGTH - 1).value).toBe('')
   })
 
-  test('should not focus first input by default', () => {
+  it('should not focus first input by default', () => {
     render(<MuiOtpInput value="abcd" />)
-    expect(testUtils.getInputElementByIndex(0)).not.toHaveFocus()
+    expect(getInputElementByIndex(0)).not.toHaveFocus()
   })
 
-  test('should focus first input according to the autoFocus prop', () => {
-    // eslint-disable-next-line jsx-a11y/no-autofocus -- testing autoFocus behavior
+  it('should focus first input according to the autoFocus prop', () => {
+    // oxlint-disable-next-line jsx-a11y/no-autofocus -- testing autoFocus behavior
     render(<MuiOtpInput value="abcd" autoFocus />)
-    expect(testUtils.getInputElementByIndex(0)).toHaveFocus()
+    expect(getInputElementByIndex(0)).toHaveFocus()
   })
 })
