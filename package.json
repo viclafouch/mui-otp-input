@@ -37,15 +37,16 @@
     }
   },
   "scripts": {
-    "build": "pnpm lint && pnpm test -- run && vite build",
-    "lint": "npx tsc --noEmit && oxlint",
+    "build": "pnpm lint && pnpm test run && vite build",
+    "lint": "tsc --noEmit && oxlint",
     "lint:fix": "oxlint --fix && oxfmt",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test": "vitest",
-    "release": "standard-version",
+    "preversion": "pnpm build",
+    "release": "pnpm version --message 'chore(release): %s'",
     "coverage": "vitest run --coverage",
     "prepare": "husky"
   },
@@ -70,7 +71,6 @@
     "oxfmt": "~0.78.0",
     "oxlint": "~1.93.0",
     "oxlint-tsgolint": "^7.1.2000",
-    "standard-version": "^9.5.0",
     "storybook": "^10.3.3",
     "typescript": "^5.9",
     "vite": "^8.0.3",
@@ -90,12 +90,11 @@
       "optional": true
     }
   },
-  "standard-version": {
-    "scripts": {
-      "prerelease": "npm run build"
-    },
-    "skip": {
-      "changelog": true
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.29.0",
+      "onFail": "download"
     }
   }
 }
