@@ -3,15 +3,15 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MuiOtpInput } from './index'
-import { getInputElementByIndex } from './test-utils'
+import { getInputElementByIndex } from './test/utils'
 
 const DEFAULT_LENGTH = 4
 
 describe('components/MuiOtpInput', () => {
   it('should not crash', () => {
-    expect(() => {
-      return render(<MuiOtpInput />)
-    }).not.toThrow()
+    render(<MuiOtpInput />)
+
+    expect(getInputElementByIndex(0)).toBeInTheDocument()
   })
 
   it('should display 4 inputs by default', () => {

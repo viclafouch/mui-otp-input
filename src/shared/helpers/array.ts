@@ -19,7 +19,7 @@ export function joinArrayStrings(array: readonly string[]): string {
   return array.join('')
 }
 
-export function append<Item>(array: Item[], item: Item): Item[] {
+function append<Item>(array: Item[], item: Item): Item[] {
   return [...array, item]
 }
 
