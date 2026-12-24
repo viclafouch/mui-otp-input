@@ -1,23 +1,23 @@
 packages:
   - docs
 
+strictPeerDependencies: true
+
 trustPolicy: no-downgrade
 trustPolicyExcludePrune: true
 trustPolicyExclude:
   - 'detect-port@1.6.1'
   - 'semver@6.3.1'
+
 minimumReleaseAgeStrict: true
 minimumReleaseAgeExcludePrune: true
-
-strictPeerDependencies: true
-
-overrides:
-  '@joshwooding/vite-plugin-react-docgen-typescript>vite:peer': '^8.0.0'
+minimumReleaseAgeExclude:
+  - '@viclafouch/*'
 
 allowBuilds:
   core-js: false
   core-js-pure: false
   esbuild: true
 
-minimumReleaseAgeExclude:
-  - '@viclafouch/*'
+overrides:
+  '@joshwooding/vite-plugin-react-docgen-typescript>vite:peer': '^8.0.0'
