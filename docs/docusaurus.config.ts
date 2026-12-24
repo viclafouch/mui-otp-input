@@ -1,8 +1,8 @@
 import { themes } from 'prism-react-renderer'
-import type * as Preset from '@docusaurus/preset-classic'
+import type { Options } from '@docusaurus/preset-classic'
 import type { Config } from '@docusaurus/types'
 
-const config = {
+export default {
   title: 'MUI OTP input',
   tagline: 'An OTP input designed for the React library MUI',
   url: 'https://viclafouch.github.io',
@@ -14,19 +14,10 @@ const config = {
       onBrokenMarkdownLinks: 'warn'
     }
   },
-
-  // GitHub pages deployment config.
-  // If you aren't using GitHub pages, you don't need these.
-  // Usually your GitHub org/user name.
   organizationName: 'viclafouch',
-  // Usually your repo name.
   projectName: 'mui-otp-input',
   deploymentBranch: 'gh-pages',
   trailingSlash: true,
-
-  // Even if you don't use internalization, you can use this field to set useful
-  // metadata like html gitlang. For example, if your site is Chinese, you may want
-  // to replace "en" with "zh-Hans".
   i18n: {
     defaultLocale: 'en',
     locales: ['en']
@@ -37,15 +28,15 @@ const config = {
       'classic',
       {
         theme: {
-          customCss: require.resolve('./src/css/custom.css')
+          customCss: './src/css/custom.css'
         },
         docs: {
-          sidebarPath: require.resolve('./sidebars.js')
+          sidebarPath: './sidebars.ts'
         },
         gtag: {
           trackingID: 'G-EFWS83QT8J'
         }
-      } satisfies Preset.Options
+      } satisfies Options
     ]
   ],
 
@@ -90,5 +81,3 @@ const config = {
     }
   }
 } satisfies Config
-
-export default config

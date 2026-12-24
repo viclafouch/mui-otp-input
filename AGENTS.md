@@ -10,11 +10,18 @@ A One-Time Password (OTP) input component for MUI (Material UI), published on NP
 
 ## Commands
 
-- `pnpm build` — Build the library
-- `pnpm lint` — TypeScript check + Oxlint
+- `pnpm build` — Check the types, the lint, the format and the tests, then build `dist/` with tsdown, which also checks the package with publint and Are The Types Wrong
+- `pnpm typecheck` — Check the types of the library and of `docs/` with `tsrs`
+- `pnpm lint` — Oxlint
 - `pnpm test` — Run tests with Vitest
 - `pnpm storybook` — Local Storybook dev server
 - `pnpm release major|minor|patch` — Build, bump the version, commit and tag
+
+## Tooling
+
+- `tsdown.config.ts` builds the library. `vite.config.ts` serves only Vitest and Storybook.
+- `tsdown` writes the `exports` field of `package.json`: change the config, not the field.
+- `typescript` stays in `devDependencies` for the Storybook props table alone, until it reads the types through `tsrs` ([storybookjs/storybook#38388](https://github.com/storybookjs/storybook/pull/38388)).
 
 ## Deploy documentation
 
@@ -39,4 +46,4 @@ This builds the Docusaurus site and pushes to the `gh-pages` branch.
 
 - Monitor open issues and pull requests on GitHub
 - Keep peer dependency ranges broad for consumer compatibility
-- No runtime dependencies — the library is self-contained
+- No runtime dependencies — only peer dependencies (MUI, Emotion, React)
