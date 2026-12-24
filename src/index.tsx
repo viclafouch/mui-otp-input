@@ -19,6 +19,15 @@ const defaultValidateChar = () => {
   return true
 }
 
+const getCompletion = (characters: string, length: number) => {
+  const finalValue = characters.slice(0, length)
+
+  return {
+    isCompleted: finalValue.length === length,
+    finalValue
+  }
+}
+
 const BASE_BOX_SX = {
   display: 'flex',
   gap: '20px',
@@ -48,25 +57,17 @@ const MuiOtpInput = React.forwardRef(
       onComplete?.(finalValue)
     })
 
-    const matchIsCompletedEvent = useEvent((filledStrings: string) => {
-      const finalValue = filledStrings.slice(0, length)
-
-      return {
-        isCompleted: finalValue.length === length,
-        finalValue
-      }
-    })
-
     React.useEffect(() => {
-      const { isCompleted, finalValue } = matchIsCompletedEvent(
-        initialValue.current
+      const { isCompleted, finalValue } = getCompletion(
+        initialValue.current,
+        length
       )
 
       if (isCompleted) {
         // oxlint-disable-next-line react-doctor/no-pass-data-to-parent -- public behaviour: onComplete also fires on mount when the initial value is already complete
         onCallbackEvent(finalValue)
       }
-    }, [length, onCallbackEvent, matchIsCompletedEvent])
+    }, [length, onCallbackEvent])
 
     const valueSplitted = getFilledArray(length, (_, index) => {
       return {
@@ -110,7 +111,7 @@ const MuiOtpInput = React.forwardRef(
         return
       }
 
-      if (valueSplitted[currentInputIndex + 1].character) {
+      if (valueSplitted[currentInputIndex + 1]?.character) {
         selectInputByIndex(currentInputIndex + 1)
       } else {
         focusInputByIndex(currentInputIndex + 1)
@@ -129,8 +130,9 @@ const MuiOtpInput = React.forwardRef(
       const currentInputIndex = getIndexByInputElement(event.target)
 
       if (currentInputIndex === 0 && event.target.value.length > 1) {
-        const { finalValue, isCompleted } = matchIsCompletedEvent(
-          event.target.value
+        const { finalValue, isCompleted } = getCompletion(
+          event.target.value,
+          length
         )
         onChange?.(finalValue)
 
@@ -154,7 +156,7 @@ const MuiOtpInput = React.forwardRef(
 
       onChange?.(newValue)
 
-      const { isCompleted, finalValue } = matchIsCompletedEvent(newValue)
+      const { isCompleted, finalValue } = getCompletion(newValue, length)
 
       if (isCompleted) {
         onComplete?.(finalValue)
@@ -236,7 +238,7 @@ const MuiOtpInput = React.forwardRef(
       const newValue = joinArrayStrings(characters)
       onChange?.(newValue)
 
-      const { isCompleted, finalValue } = matchIsCompletedEvent(newValue)
+      const { isCompleted, finalValue } = getCompletion(newValue, length)
 
       if (isCompleted) {
         onComplete?.(finalValue)
@@ -254,7 +256,7 @@ const MuiOtpInput = React.forwardRef(
       })
 
       if (!anInputIsFocused) {
-        const { isCompleted, finalValue } = matchIsCompletedEvent(value)
+        const { isCompleted, finalValue } = getCompletion(value, length)
         onBlur?.(finalValue, isCompleted)
       }
     }

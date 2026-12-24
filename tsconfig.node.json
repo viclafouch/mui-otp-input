@@ -1,9 +1,0 @@
-{
-  "compilerOptions": {
-    "composite": true,
-    "strict": true,
-    "module": "esnext",
-    "moduleResolution": "bundler"
-  },
-  "include": ["vite.config.ts"]
-}
