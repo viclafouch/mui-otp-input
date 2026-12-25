@@ -1,3 +1,4 @@
+import type React from 'react'
 import type { BoxProps as MuiBoxProps } from '@mui/material/Box'
 import type { TextFieldProps as MuiTextFieldProps } from '@mui/material/TextField'
 
@@ -8,11 +9,16 @@ type TextFieldProps = Omit<
 
 type BoxProps = Omit<MuiBoxProps, 'onChange' | 'onBlur'>
 
-export type BaseMuiOtpInputProps = {
+type BaseMuiOtpInputProps = {
   value?: string
   length?: number
+  groups?: readonly number[]
+  separator?: React.ReactNode
   autoFocus?: boolean
-  TextFieldsProps?: TextFieldProps | ((index: number) => TextFieldProps)
+  disabled?: boolean
+  TextFieldsProps?:
+    | TextFieldProps
+    | ((index: number) => TextFieldProps | undefined)
   onComplete?: (value: string) => void
   validateChar?: (character: string, index: number) => boolean
   onChange?: (value: string) => void

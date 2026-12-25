@@ -24,7 +24,6 @@ This article discusses the API and props of **MuiOtpInput**. Props are defined w
 Gets called once the user updates one of the inputs.
 
 ```tsx
-
 const handleChange = (value) => {
   /**
   value: "A"
@@ -46,6 +45,46 @@ Choose the number of inputs to display, it also represents the length of the fin
 ```
 
 
+## `groups`
+
+- Type: `number[]`
+- Default: `undefined`
+
+Splits the inputs into groups, with a [separator](#separator) between them. The sum of the groups replaces [`length`](#length).
+
+```tsx
+// [ ] [ ] [ ] [ ] - [ ] [ ] [ ] [ ]
+<MuiOtpInput groups={[4, 4]} />
+```
+
+The value never contains the separator. The user can type or paste both forms, `12345678` and `1234-5678`. If your server expects the separator, add it when you send the code:
+
+```tsx
+const code = `${value.slice(0, 4)}-${value.slice(4)}`
+```
+
+## `separator`
+
+- Type: `React.ReactNode`
+- Default: `'-'`
+
+What to display between two [groups](#groups).
+
+```tsx
+<MuiOtpInput groups={[3, 3]} separator="·" />
+```
+
+## `disabled`
+
+- Type: `boolean`
+- Default: `false`
+
+Disables every input. To disable some of them, use [`TextFieldsProps`](#textfieldsprops).
+
+```tsx
+<MuiOtpInput disabled />
+```
+
 ## `onComplete`
 
 - Type: `(value: string) => void`
@@ -54,7 +93,6 @@ Choose the number of inputs to display, it also represents the length of the fin
 Gets called once the user has filled all inputs.
 
 ```tsx
-
 const handleComplete = (value) => {
   /**
   value: "ABCD"
@@ -97,15 +135,8 @@ Choose to auto focus the first input.
 A function that validates each character during keyPress / paste events. If a user fills in an invalid character (like a letter instead of a number), it will not be displayed.
 
 ```tsx
-
-export function matchIsNumeric(text) {
-  const isNumber = typeof text === 'number'
-  const isString = matchIsString(text)
-  return (isNumber || (isString && text !== '')) && !isNaN(Number(text))
-}
-
 const validateChar = (value, index) => {
-  return matchIsNumeric(value)
+  return /\d/.test(value)
 }
 
 <MuiOtpInput length={4} validateChar={validateChar} />
@@ -125,14 +156,24 @@ OR if you want to pass different props depending of the index.
 <MuiOtpInput TextFieldsProps={(index) => ({ size: 'small', placeholder: String(index) })}  />
 ```
 
-## `placeholder`
-
-- Type: `string` | `undefined` | `(index: number) => string | undefined`
-- Default: `undefined`
-
-Unlike the normal type of a `TextField`, here you can manage a distinct placeholder for each field.
+### Placeholder
 
 ```tsx
 <MuiOtpInput TextFieldsProps={{ placeholder: '-' }} />
-<MuiOtpInput TextFieldsProps={{ placeholder: (index) => `i-${index}` }} />
+<MuiOtpInput TextFieldsProps={(index) => ({ placeholder: `i-${index}` })} />
+```
+
+### Accessible name
+
+Each input is named "Character 1 of 6". Translate it with `slotProps`:
+
+```tsx
+<MuiOtpInput
+  length={6}
+  TextFieldsProps={(index) => ({
+    slotProps: {
+      htmlInput: { 'aria-label': `Caractère ${index + 1} sur 6`, inputMode: 'numeric' }
+    }
+  })}
+/>
 ```

@@ -9,5 +9,5 @@ While not explicitly documented, the props of the MUI **[Box](https://mui.com/ma
 ### Example
 
 ```jsx
-<MuiOtpInput display="flex" gap={5} />
+<MuiOtpInput sx={{ gap: 5 }} />
 ```

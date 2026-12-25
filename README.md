@@ -17,15 +17,8 @@
 
 ## Installation
 
-```
-// with npm
+```bash
 npm install mui-one-time-password-input
-
-// with yarn
-yarn add mui-one-time-password-input
-
-// with pnpm
-pnpm add mui-one-time-password-input
 ```
 
 ## Usage
@@ -49,27 +42,19 @@ const MyComponent = () => {
 
 ## Next.js integration
 
-Learn how to use MUI OTP Input with [Next.js](https://nextjs.org/).
-
-Once you have installed `MUI OTP Input` in your next.js project, it is important to transpile it as it is an ESM package first.
-
-```js
-// next.config.mjs
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  transpilePackages: ['mui-one-time-password-input'],
-  // your config
-}
-
-export default nextConfig
-```
+The components carry `'use client'`: import them from a Server Component or a Client Component, with nothing to configure.
 
 ## [Documentation](https://viclafouch.github.io/mui-otp-input/)
 
 ## Migrate from v7 to v8
 
-The components, their props and the exported names do not change.
-
+- MUI 9 and React 19 are required. With MUI 7 or React 18, stay on v7.
+- The supported browsers are [those of MUI 9](https://mui.com/material-ui/getting-started/supported-platforms/): Chrome 117, Edge 121, Firefox 121 and Safari 17.
+- The components carry `'use client'`: `transpilePackages` is no longer needed in Next.js.
+- The theme customizes the component through `components.MuiOtpInput`: `defaultProps`, `styleOverrides` and `variants`.
+- New props: [`disabled`](https://viclafouch.github.io/mui-otp-input/docs/api-reference/#disabled), [`groups` and `separator`](https://viclafouch.github.io/mui-otp-input/docs/api-reference/#groups).
+- Each input has an accessible name, such as "Character 1 of 6". A test that finds an input by its name or its label may change.
+- A paste drops the spaces of the code, and `validateChar` also checks a code that the browser autofills.
 - The published file is now `dist/index.js`. An import of `mui-one-time-password-input` stays the same. An import of `mui-one-time-password-input/dist/mui-one-time-password-input.es.js` must become `mui-one-time-password-input`.
 - `package.json` has no `main` field anymore, only `exports`. A tool that does not read `exports`, such as webpack 4, no longer finds the package.
 - The published file is no longer minified: the bundler of your app does it.

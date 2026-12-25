@@ -1,8 +1,9 @@
 {
   "extends": "@viclafouch/tsconfig/vite.json",
   "compilerOptions": {
-    "types": ["@mui/system", "@testing-library/jest-dom/vitest"],
+    "types": ["vite/client", "@vitest/browser-playwright"],
     "paths": {
+      "@storybook-config/*": ["./.storybook/*"],
       "@shared/*": ["./src/shared/*"],
       "@components/*": ["./src/components/*"]
     }

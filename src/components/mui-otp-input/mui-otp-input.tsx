@@ -1,0 +1,249 @@
+'use client'
+
+import React from 'react'
+import { OtpCell } from '@components/otp-cell/otp-cell'
+import { useTheme, useThemeProps } from '@mui/material/styles'
+import { useEventCallback } from '@mui/material/utils'
+import { KEYBOARD_KEY } from '@shared/constants/event'
+import { sum, updateIndex } from '@shared/helpers/array'
+import {
+  cleanPastedCode,
+  getCharacters,
+  getCompletion,
+  matchIsEndOfGroup,
+  mergeCharactersFromIndex
+} from '@shared/helpers/code'
+import { getIndexOfNavigationKey } from '@shared/helpers/keyboard'
+import type { MuiOtpInputProps } from '@shared/types/mui-otp-input'
+import { Root, Separator } from './mui-otp-input.styled'
+
+export const MuiOtpInput = (inProps: MuiOtpInputProps) => {
+  const props = useThemeProps({ props: inProps, name: 'MuiOtpInput' })
+  const {
+    value = '',
+    length: lengthFromProps = 4,
+    groups,
+    separator = '-',
+    autoFocus = false,
+    disabled = false,
+    onChange,
+    TextFieldsProps,
+    onComplete,
+    validateChar,
+    className,
+    onBlur,
+    ...restBoxProps
+  } = props
+  const isRtl = useTheme().direction === 'rtl'
+
+  const length = groups ? sum(groups) : lengthFromProps
+  const characters = getCharacters(value, length)
+  const cells = characters.map((character, index) => {
+    return { character, index }
+  })
+  const inputElementsRef = React.useRef<(HTMLInputElement | null)[]>([])
+  const initialValueRef = React.useRef(value)
+  const handleInitialCompletion = useEventCallback((finalValue: string) => {
+    onComplete?.(finalValue)
+  })
+
+  React.useEffect(() => {
+    const { isCompleted, finalValue } = getCompletion(
+      initialValueRef.current,
+      length
+    )
+
+    if (isCompleted) {
+      handleInitialCompletion(finalValue)
+    }
+  }, [length, handleInitialCompletion])
+
+  React.useLayoutEffect(() => {
+    if (autoFocus) {
+      inputElementsRef.current[0]?.focus()
+    }
+  }, [autoFocus])
+
+  const getIndexOfElement = (element: EventTarget | null) => {
+    return inputElementsRef.current.findIndex((inputElement) => {
+      return inputElement !== null && inputElement === element
+    })
+  }
+
+  const selectCell = (index: number) => {
+    inputElementsRef.current[index]?.select()
+  }
+
+  const matchIsCharValid = (character: string, index: number) => {
+    const isSeparator = Boolean(groups) && character === separator
+
+    return !isSeparator && (!validateChar || validateChar(character, index))
+  }
+
+  const updateValue = (newCharacters: readonly string[]) => {
+    const newValue = newCharacters.join('')
+    onChange?.(newValue)
+
+    const { isCompleted, finalValue } = getCompletion(newValue, length)
+
+    if (isCompleted) {
+      onComplete?.(finalValue)
+    }
+
+    return newValue
+  }
+
+  const insertCode = (text: string, fromIndex: number) => {
+    const code = cleanPastedCode(text, groups ? separator : undefined)
+
+    if (code === '') {
+      return
+    }
+
+    const newCharacters = mergeCharactersFromIndex(
+      characters,
+      code,
+      fromIndex
+    ).map((character, index) => {
+      return matchIsCharValid(character, index) ? character : ''
+    })
+    const newValue = updateValue(newCharacters)
+    selectCell(Math.min(newValue.length, length - 1))
+  }
+
+  const handleCellChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const text = event.target.value
+    const index = getIndexOfElement(event.target)
+
+    const isAutofilledCode = index === 0 && text.length > 1
+
+    if (isAutofilledCode) {
+      insertCode(text, 0)
+
+      return
+    }
+
+    const typedCharacter = text[0] ?? ''
+    const character = matchIsCharValid(typedCharacter, index)
+      ? typedCharacter
+      : ''
+    const newValue = updateValue(updateIndex(characters, index, character))
+
+    if (character !== '') {
+      selectCell(Math.min(newValue.length, index + 1))
+    } else if (typedCharacter === '' && newValue.length <= index) {
+      selectCell(index - 1)
+    }
+  }
+
+  const handleBackspace = (event: React.KeyboardEvent, index: number) => {
+    const inputElement = inputElementsRef.current[index]
+    const isCaretBeforeCharacter =
+      inputElement?.selectionStart === 0 && inputElement.selectionEnd === 0
+
+    if (!characters[index]) {
+      event.preventDefault()
+      selectCell(index - 1)
+    } else if (isCaretBeforeCharacter) {
+      event.preventDefault()
+      const newValue = updateValue(updateIndex(characters, index, ''))
+
+      if (newValue.length <= index) {
+        selectCell(index - 1)
+      }
+    }
+  }
+
+  const handleCellKeyDown = (event: React.KeyboardEvent) => {
+    const isShortcut = event.ctrlKey || event.metaKey || event.altKey
+
+    if (isShortcut) {
+      return
+    }
+
+    const index = getIndexOfElement(event.target)
+    const indexToSelect =
+      characters[index] === event.key
+        ? index + 1
+        : getIndexOfNavigationKey(event.key, {
+            index,
+            length,
+            isRtl
+          })
+
+    if (indexToSelect !== undefined) {
+      event.preventDefault()
+      selectCell(indexToSelect)
+    } else if (event.key === KEYBOARD_KEY.backspace) {
+      handleBackspace(event, index)
+    }
+  }
+
+  const handleCellPaste = (event: React.ClipboardEvent) => {
+    event.preventDefault()
+    const targetIndex = getIndexOfElement(event.target)
+    const fromIndex = characters.findIndex((character, index) => {
+      return character === '' || index === targetIndex
+    })
+    insertCode(event.clipboardData.getData('text/plain'), fromIndex)
+  }
+
+  const handleCellBlur = (event: React.FocusEvent) => {
+    if (getIndexOfElement(event.relatedTarget) === -1) {
+      const { isCompleted, finalValue } = getCompletion(value, length)
+      onBlur?.(finalValue, isCompleted)
+    }
+  }
+
+  return (
+    <Root
+      {...restBoxProps}
+      ownerState={props}
+      className={`MuiOtpInput-Box ${className || ''}`}
+    >
+      {cells.map(({ character, index }) => {
+        const textFieldProps =
+          typeof TextFieldsProps === 'function'
+            ? TextFieldsProps(index)
+            : TextFieldsProps
+
+        return (
+          <React.Fragment key={index}>
+            <OtpCell
+              {...textFieldProps}
+              index={index}
+              length={length}
+              cellRef={(inputElement) => {
+                inputElementsRef.current[index] = inputElement
+              }}
+              disabled={disabled || textFieldProps?.disabled}
+              value={character}
+              onChange={handleCellChange}
+              onPaste={(event) => {
+                handleCellPaste(event)
+                textFieldProps?.onPaste?.(event)
+              }}
+              onFocus={(event) => {
+                event.target.select()
+                textFieldProps?.onFocus?.(event)
+              }}
+              onKeyDown={(event) => {
+                handleCellKeyDown(event)
+                textFieldProps?.onKeyDown?.(event)
+              }}
+              onBlur={(event) => {
+                textFieldProps?.onBlur?.(event)
+                handleCellBlur(event)
+              }}
+            />
+            {groups && matchIsEndOfGroup(groups, index) ? (
+              <Separator className="MuiOtpInput-Separator" aria-hidden>
+                {separator}
+              </Separator>
+            ) : null}
+          </React.Fragment>
+        )
+      })}
+    </Root>
+  )
+}
