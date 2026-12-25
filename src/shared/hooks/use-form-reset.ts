@@ -5,20 +5,22 @@ export function useFormReset(
   elementRef: React.RefObject<HTMLElement | null>,
   onReset: () => void
 ) {
-  const handleReset = useEventCallback((event: Event) => {
-    const form = elementRef.current?.closest('form')
-
-    if (event.target === form && !event.defaultPrevented) {
-      onReset()
-    }
-  })
+  const handleReset = useEventCallback(onReset)
 
   React.useEffect(() => {
-    const rootNode = elementRef.current?.getRootNode()
-    rootNode?.addEventListener('reset', handleReset)
+    const element = elementRef.current
+    const rootNode = element?.getRootNode()
+    const handleEvent = (event: Event) => {
+      const isOwnForm = event.target === element?.closest('form')
+
+      if (isOwnForm && !event.defaultPrevented) {
+        handleReset()
+      }
+    }
+    rootNode?.addEventListener('reset', handleEvent)
 
     return () => {
-      rootNode?.removeEventListener('reset', handleReset)
+      rootNode?.removeEventListener('reset', handleEvent)
     }
-  }, [elementRef, handleReset])
+  })
 }

@@ -69,6 +69,24 @@ async function pasteInCell(position: number, text: string) {
   await userEvent.paste()
 }
 
+const ActionForm = () => {
+  const [message, action] = React.useActionState(() => {
+    return 'Sent'
+  }, 'Draft')
+
+  return (
+    <form action={action}>
+      <MuiOtpInput
+        ref={(element: HTMLElement | null) => {
+          element?.setAttribute('data-message', message)
+        }}
+      />
+      <button type="submit">Send</button>
+      <output>{message}</output>
+    </form>
+  )
+}
+
 describe('components/MuiOtpInput', () => {
   it('should display 4 inputs by default', async () => {
     await render(<MuiOtpInput />)
@@ -395,6 +413,16 @@ describe('components/MuiOtpInput in a form', () => {
     form?.reset()
 
     await expect.poll(getCode).toBe('1|2||')
+  })
+
+  it('should reset after the action of the form', async () => {
+    await render(<ActionForm />)
+    await getCell(1).click()
+    await userEvent.keyboard('12')
+    await page.getByRole('button', { name: 'Send' }).click()
+
+    await expect.element(page.getByText('Sent')).toBeVisible()
+    expect(getCode()).toBe('|||')
   })
 
   it('should keep its value when the reset of the form is prevented', async () => {
