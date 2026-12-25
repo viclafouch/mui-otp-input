@@ -1,4 +1,5 @@
 ---
+description: Install mui-one-time-password-input, render a first one-time password input, and use it with Next.js and TanStack Start.
 sidebar_position: 1
 ---
 

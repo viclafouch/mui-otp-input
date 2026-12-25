@@ -17,7 +17,7 @@ const HomepageHeader = () => {
   }
 
   return (
-    <header className={clsx('hero hero--primary', styles.heroBanner)}>
+    <main className={clsx('hero hero--primary', styles.heroBanner)}>
       <div className="container">
         <DocusaurusImageUrl width={180} height={180} />
         <h1 className="hero__title">{siteConfig.title}</h1>
@@ -43,7 +43,7 @@ const HomepageHeader = () => {
           </Link>
         </div>
       </div>
-    </header>
+    </main>
   )
 }
 

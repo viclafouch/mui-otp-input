@@ -21,4 +21,4 @@ const MyComponent = () => {
 }
 ```
 
-[Documentation](https://viclafouch.github.io/mui-otp-input/) · [Releases](https://github.com/viclafouch/mui-otp-input/releases) · [MIT License](https://github.com/viclafouch/mui-otp-input/blob/main/LICENSE)
+[Documentation](https://viclafouch.github.io/mui-otp-input/) · [llms.txt](https://viclafouch.github.io/mui-otp-input/llms.txt) · [Releases](https://github.com/viclafouch/mui-otp-input/releases) · [MIT License](https://github.com/viclafouch/mui-otp-input/blob/main/LICENSE)

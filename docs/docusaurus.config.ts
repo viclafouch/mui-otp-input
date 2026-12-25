@@ -1,13 +1,16 @@
 import { themes } from 'prism-react-renderer'
 import type { Options } from '@docusaurus/preset-classic'
 import type { Config } from '@docusaurus/types'
+import { llms } from './plugins/llms'
+
+const htmlThatSimpleParsersCanRead = { swcHtmlMinimizer: false }
 
 export default {
   title: 'MUI OTP input',
   tagline: 'An OTP input designed for the React library MUI',
   url: 'https://viclafouch.github.io',
   baseUrl: '/mui-otp-input/',
-  future: { v4: true },
+  future: { v4: true, faster: htmlThatSimpleParsersCanRead },
   favicon: 'img/favicon.ico',
   organizationName: 'viclafouch',
   projectName: 'mui-otp-input',
@@ -18,10 +21,13 @@ export default {
     locales: ['en']
   },
 
+  plugins: [llms],
+
   presets: [
     [
       'classic',
       {
+        blog: false,
         theme: {
           customCss: './src/css/custom.css'
         },

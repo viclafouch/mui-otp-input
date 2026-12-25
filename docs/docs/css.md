@@ -1,4 +1,5 @@
 ---
+description: Style MuiOtpInput and replace its parts with slots, slotProps, classes and the MUI theme.
 sidebar_position: 5
 ---
 
@@ -12,7 +13,7 @@ sidebar_position: 5
 | --- | --- | --- | --- | --- | --- |
 | `root` | The root element, a [Box](https://mui.com/material-ui/api/box/) | | | `.MuiOtpInput-root` | yes |
 | `textField` | Each input, a [TextField](https://mui.com/material-ui/api/text-field/) | yes | yes | `.MuiOtpInput-textField` | yes |
-| `separator` | What separates two [groups](/docs/api-reference/#groups) | yes |  | `.MuiOtpInput-separator` | yes |
+| `separator` | What separates two [groups](./api-reference.md#groups) | yes |  | `.MuiOtpInput-separator` | yes |
 
 One more class marks a state:
 
