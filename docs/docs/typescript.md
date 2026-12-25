@@ -6,7 +6,7 @@ sidebar_position: 3
 
 This package is written in **TypeScript**. So you don't need to create your own types. Here an example if you use **TypeScript**.
 
-**Nota bene**: Props are defined within the `MuiOtpInputProps` interface.
+**Nota bene**: Props are defined within the `MuiOtpInputProps` type.
 
 ```tsx
 import React from 'react'

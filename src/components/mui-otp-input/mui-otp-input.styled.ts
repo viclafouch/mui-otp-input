@@ -8,15 +8,24 @@ type RootProps = BoxProps & {
 
 export const Root: React.ComponentType<RootProps> = styled(Box, {
   name: 'MuiOtpInput',
-  slot: 'Root'
-})({
-  display: 'flex',
-  gap: '20px',
-  alignItems: 'center'
+  slot: 'root'
+})(({ theme }) => {
+  return {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(2)
+  }
 })
 
-export const Separator: React.ComponentType<React.ComponentProps<'span'>> =
-  styled('span', {
-    name: 'MuiOtpInput',
-    slot: 'Separator'
-  })({})
+type SeparatorProps = React.ComponentProps<'span'> & {
+  ownerState: object
+}
+
+export const Separator: React.ComponentType<SeparatorProps> = styled('span', {
+  name: 'MuiOtpInput',
+  slot: 'separator'
+})(({ theme }) => {
+  return {
+    color: (theme.vars ?? theme).palette.text.secondary
+  }
+})

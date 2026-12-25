@@ -1,38 +1,42 @@
 import React from 'react'
 import type { TextFieldProps } from '@mui/material/TextField'
 import { mergeSlotProps, useForkRef } from '@mui/material/utils'
+import type {
+  MuiOtpInputProps,
+  MuiOtpInputTextFieldOwnerState
+} from '@shared/types/mui-otp-input'
 import { CellTextField } from './otp-cell.styled'
 
 type OtpCellProps = TextFieldProps & {
-  index: number
-  length: number
+  component: NonNullable<MuiOtpInputProps['slots']>['textField']
+  ownerState: MuiOtpInputTextFieldOwnerState
   cellRef: React.Ref<HTMLInputElement>
 }
 
 export const OtpCell = ({
-  index,
-  length,
+  component,
+  ownerState,
   cellRef,
-  className,
   inputRef,
   slotProps,
   ...restTextFieldProps
 }: OtpCellProps) => {
   const handleInputRef = useForkRef(cellRef, inputRef)
-  const position = index + 1
+  const { index, length } = ownerState
+  const TextFieldSlot = component ?? CellTextField
 
   return (
-    <CellTextField
+    <TextFieldSlot
       autoComplete="one-time-code"
       {...restTextFieldProps}
+      ownerState={ownerState}
       inputRef={handleInputRef}
-      className={`MuiOtpInput-TextField MuiOtpInput-TextField-${position} ${className || ''}`}
       slotProps={{
         ...slotProps,
         htmlInput: mergeSlotProps(slotProps?.htmlInput, {
           'aria-label': restTextFieldProps.label
             ? undefined
-            : `Character ${position} of ${length}`,
+            : `Character ${index + 1} of ${length}`,
           autoCapitalize: 'none',
           autoCorrect: 'off',
           spellCheck: false

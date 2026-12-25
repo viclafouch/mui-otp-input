@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
 import { createTheme, ThemeProvider } from '@mui/material/styles'
-import { MuiOtpInput, type MuiOtpInputProps } from './index'
+import { MuiOtpInput, type MuiOtpInputProps, otpInputClasses } from './index'
 
 type ControlledOtpInputProps = MuiOtpInputProps
 
@@ -231,13 +231,18 @@ describe('components/MuiOtpInput', () => {
     ).toHaveLength(0)
   })
 
-  it('should keep the slotProps function of the consumer', async () => {
+  it('should resolve the slotProps functions of the consumer', async () => {
     await render(
       <MuiOtpInput
-        TextFieldsProps={{
-          slotProps: {
-            htmlInput: () => {
-              return { inputMode: 'numeric' }
+        slotProps={{
+          textField: ({ index }) => {
+            return {
+              placeholder: String(index),
+              slotProps: {
+                htmlInput: () => {
+                  return { inputMode: 'numeric' }
+                }
+              }
             }
           }
         }}
@@ -245,6 +250,7 @@ describe('components/MuiOtpInput', () => {
     )
 
     await expect.element(getCell(1)).toHaveAttribute('inputmode', 'numeric')
+    await expect.element(getCell(2)).toHaveAttribute('placeholder', '1')
   })
 
   it('should read its default props from the theme', async () => {
@@ -263,9 +269,41 @@ describe('components/MuiOtpInput', () => {
     )
 
     expect(getCode()).toBe('|||||')
-    expect(document.querySelector('.MuiOtpInput-Box')).toHaveStyle({
+    expect(document.querySelector(`.${otpInputClasses.root}`)).toHaveStyle({
       gap: '3px'
     })
+  })
+})
+
+describe('components/MuiOtpInput in a form', () => {
+  it('should keep its own value and send it with the form', async () => {
+    const { container } = await render(
+      <form>
+        <MuiOtpInput name="code" defaultValue="12" />
+      </form>
+    )
+    await getCell(THIRD).click()
+    await userEvent.keyboard('34')
+
+    expect(getCode()).toBe('1|2|3|4')
+
+    const form = container.querySelector('form')
+
+    expect(form).toHaveFormValues({ code: '1234' })
+
+    form?.reset()
+
+    await expect.poll(getCode).toBe('1|2||')
+  })
+
+  it('should add the classes of the consumer to its own', async () => {
+    await render(
+      <MuiOtpInput disabled classes={{ root: 'my-root', textField: 'mine' }} />
+    )
+    const root = document.querySelector('.my-root')
+
+    expect(root).toHaveClass(otpInputClasses.root, otpInputClasses.disabled)
+    expect(root?.querySelectorAll('.mine')).toHaveLength(FOURTH)
   })
 })
 

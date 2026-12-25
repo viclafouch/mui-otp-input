@@ -16,6 +16,17 @@ This article discusses the API and props of **MuiOtpInput**. Props are defined w
 <MuiOtpInput value="A3B7" />
 ```
 
+## `defaultValue`
+
+- Type: `string`
+- Default: `''`
+
+The first value of a component that keeps its own value, without [`value`](#value).
+
+```tsx
+<MuiOtpInput name="code" defaultValue={'12'} />
+```
+
 ## `onChange`
 
 - Type: `(value: string) => void`
@@ -79,7 +90,7 @@ What to display between two [groups](#groups).
 - Type: `boolean`
 - Default: `false`
 
-Disables every input. To disable some of them, use [`TextFieldsProps`](#textfieldsprops).
+Disables every input. To disable some of them, use [`slotProps.textField`](/docs/css/#slotprops).
 
 ```tsx
 <MuiOtpInput disabled />
@@ -142,38 +153,6 @@ const validateChar = (value, index) => {
 <MuiOtpInput length={4} validateChar={validateChar} />
 ```
 
-## `TextFieldsProps`
+## `slots`, `slotProps`, `classes`
 
-While not explicitly documented, the props of the MUI **[TextField](https://mui.com/material-ui/api/text-field/)** component can be used for each `TextField`.
-
-```jsx
-<MuiOtpInput TextFieldsProps={{ disabled: true, size: 'small' }} />
-```
-
-OR if you want to pass different props depending of the index.
-
-```jsx
-<MuiOtpInput TextFieldsProps={(index) => ({ size: 'small', placeholder: String(index) })}  />
-```
-
-### Placeholder
-
-```tsx
-<MuiOtpInput TextFieldsProps={{ placeholder: '-' }} />
-<MuiOtpInput TextFieldsProps={(index) => ({ placeholder: `i-${index}` })} />
-```
-
-### Accessible name
-
-Each input is named "Character 1 of 6". Translate it with `slotProps`:
-
-```tsx
-<MuiOtpInput
-  length={6}
-  TextFieldsProps={(index) => ({
-    slotProps: {
-      htmlInput: { 'aria-label': `Caractère ${index + 1} sur 6`, inputMode: 'numeric' }
-    }
-  })}
-/>
-```
+See [Customization](/docs/css/).

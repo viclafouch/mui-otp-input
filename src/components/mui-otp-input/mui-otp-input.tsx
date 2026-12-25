@@ -1,9 +1,16 @@
 'use client'
 
 import React from 'react'
+import { HiddenInput } from '@components/hidden-input/hidden-input'
 import { OtpCell } from '@components/otp-cell/otp-cell'
 import { useTheme, useThemeProps } from '@mui/material/styles'
-import { useEventCallback } from '@mui/material/utils'
+import {
+  mergeSlotProps,
+  useControlled,
+  useEventCallback,
+  useForkRef
+} from '@mui/material/utils'
+import { otpInputClasses } from '@shared/constants/classes'
 import { KEYBOARD_KEY } from '@shared/constants/event'
 import { sum, updateIndex } from '@shared/helpers/array'
 import {
@@ -14,33 +21,58 @@ import {
   mergeCharactersFromIndex
 } from '@shared/helpers/code'
 import { getIndexOfNavigationKey } from '@shared/helpers/keyboard'
-import type { MuiOtpInputProps } from '@shared/types/mui-otp-input'
+import { joinClassNames, resolveSlotProps } from '@shared/helpers/slots'
+import { useFormReset } from '@shared/hooks/use-form-reset'
+import type {
+  MuiOtpInputOwnerState,
+  MuiOtpInputProps
+} from '@shared/types/mui-otp-input'
 import { Root, Separator } from './mui-otp-input.styled'
 
 export const MuiOtpInput = (inProps: MuiOtpInputProps) => {
   const props = useThemeProps({ props: inProps, name: 'MuiOtpInput' })
   const {
-    value = '',
+    value: valueFromProps,
+    defaultValue = '',
+    name,
     length: lengthFromProps = 4,
     groups,
     separator = '-',
     autoFocus = false,
     disabled = false,
     onChange,
-    TextFieldsProps,
     onComplete,
-    validateChar,
-    className,
     onBlur,
+    validateChar,
+    classes,
+    className,
+    slots,
+    slotProps,
+    ref,
     ...restBoxProps
   } = props
   const isRtl = useTheme().direction === 'rtl'
-
+  const [value, setValue] = useControlled({
+    controlled: valueFromProps,
+    default: defaultValue,
+    name: 'MuiOtpInput',
+    state: 'value'
+  })
   const length = groups ? sum(groups) : lengthFromProps
+  const ownerState: MuiOtpInputOwnerState = {
+    ...props,
+    value,
+    length,
+    separator,
+    autoFocus,
+    disabled
+  }
   const characters = getCharacters(value, length)
   const cells = characters.map((character, index) => {
     return { character, index }
   })
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  const handleRootRef = useForkRef(rootRef, ref)
   const inputElementsRef = React.useRef<(HTMLInputElement | null)[]>([])
   const initialValueRef = React.useRef(value)
   const handleInitialCompletion = useEventCallback((finalValue: string) => {
@@ -64,6 +96,10 @@ export const MuiOtpInput = (inProps: MuiOtpInputProps) => {
     }
   }, [autoFocus])
 
+  useFormReset(rootRef, () => {
+    setValue(defaultValue)
+  })
+
   const getIndexOfElement = (element: EventTarget | null) => {
     return inputElementsRef.current.findIndex((inputElement) => {
       return inputElement !== null && inputElement === element
@@ -82,6 +118,7 @@ export const MuiOtpInput = (inProps: MuiOtpInputProps) => {
 
   const updateValue = (newCharacters: readonly string[]) => {
     const newValue = newCharacters.join('')
+    setValue(newValue)
     onChange?.(newValue)
 
     const { isCompleted, finalValue } = getCompletion(newValue, length)
@@ -198,38 +235,51 @@ export const MuiOtpInput = (inProps: MuiOtpInputProps) => {
   return (
     <Root
       {...restBoxProps}
-      ownerState={props}
-      className={`MuiOtpInput-Box ${className || ''}`}
+      ref={handleRootRef}
+      ownerState={ownerState}
+      className={joinClassNames(
+        otpInputClasses.root,
+        disabled && otpInputClasses.disabled,
+        classes?.root,
+        disabled && classes?.disabled,
+        className
+      )}
     >
       {cells.map(({ character, index }) => {
-        const textFieldProps =
-          typeof TextFieldsProps === 'function'
-            ? TextFieldsProps(index)
-            : TextFieldsProps
+        const cellOwnerState = { ...ownerState, index }
+        const textFieldProps = resolveSlotProps(
+          slotProps?.textField,
+          cellOwnerState
+        )
 
         return (
           <React.Fragment key={index}>
             <OtpCell
               {...textFieldProps}
-              index={index}
-              length={length}
+              component={slots?.textField}
+              ownerState={cellOwnerState}
               cellRef={(inputElement) => {
                 inputElementsRef.current[index] = inputElement
               }}
               disabled={disabled || textFieldProps?.disabled}
               value={character}
+              className={joinClassNames(
+                otpInputClasses.textField,
+                classes?.textField,
+                textFieldProps?.className
+              )}
               onChange={handleCellChange}
               onPaste={(event) => {
-                handleCellPaste(event)
                 textFieldProps?.onPaste?.(event)
+                handleCellPaste(event)
               }}
               onFocus={(event) => {
-                event.target.select()
                 textFieldProps?.onFocus?.(event)
+                event.target.select()
               }}
               onKeyDown={(event) => {
-                handleCellKeyDown(event)
                 textFieldProps?.onKeyDown?.(event)
+                handleCellKeyDown(event)
               }}
               onBlur={(event) => {
                 textFieldProps?.onBlur?.(event)
@@ -237,13 +287,25 @@ export const MuiOtpInput = (inProps: MuiOtpInputProps) => {
               }}
             />
             {groups && matchIsEndOfGroup(groups, index) ? (
-              <Separator className="MuiOtpInput-Separator" aria-hidden>
-                {separator}
-              </Separator>
+              <Separator
+                {...mergeSlotProps(
+                  resolveSlotProps(slotProps?.separator, ownerState),
+                  {
+                    className: joinClassNames(
+                      otpInputClasses.separator,
+                      classes?.separator
+                    ),
+                    'aria-hidden': true,
+                    children: separator
+                  }
+                )}
+                ownerState={ownerState}
+              />
             ) : null}
           </React.Fragment>
         )
       })}
+      <HiddenInput name={name} value={value} disabled={disabled} />
     </Root>
   )
 }

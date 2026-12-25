@@ -1,28 +1,59 @@
 import type React from 'react'
-import type { BoxProps as MuiBoxProps } from '@mui/material/Box'
-import type { TextFieldProps as MuiTextFieldProps } from '@mui/material/TextField'
+import type { BoxProps } from '@mui/material/Box'
+import type { TextFieldProps } from '@mui/material/TextField'
+import type { MuiOtpInputClasses } from '@shared/constants/classes'
+import type { SlotPropsOf } from '@shared/helpers/slots'
 
-type TextFieldProps = Omit<
-  MuiTextFieldProps,
-  'onChange' | 'select' | 'multiline' | 'defaultValue' | 'value' | 'autoFocus'
+export type MuiOtpInputTextFieldProps = Omit<
+  TextFieldProps,
+  | 'autoFocus'
+  | 'defaultValue'
+  | 'multiline'
+  | 'name'
+  | 'onChange'
+  | 'select'
+  | 'value'
 >
 
-type BoxProps = Omit<MuiBoxProps, 'onChange' | 'onBlur'>
+type SeparatorProps = React.ComponentProps<'span'>
 
-type BaseMuiOtpInputProps = {
+export type MuiOtpInputProps = Omit<
+  BoxProps,
+  'children' | 'classes' | 'defaultValue' | 'onBlur' | 'onChange'
+> & {
   value?: string
+  defaultValue?: string
+  name?: string
   length?: number
   groups?: readonly number[]
   separator?: React.ReactNode
   autoFocus?: boolean
   disabled?: boolean
-  TextFieldsProps?:
-    | TextFieldProps
-    | ((index: number) => TextFieldProps | undefined)
-  onComplete?: (value: string) => void
-  validateChar?: (character: string, index: number) => boolean
+  classes?: Partial<MuiOtpInputClasses>
   onChange?: (value: string) => void
+  onComplete?: (value: string) => void
   onBlur?: (value: string, isCompleted: boolean) => void
+  validateChar?: (character: string, index: number) => boolean
+  slots?: {
+    textField?: React.ElementType<
+      TextFieldProps & { ownerState: MuiOtpInputTextFieldOwnerState }
+    >
+  }
+  slotProps?: {
+    textField?: SlotPropsOf<
+      MuiOtpInputTextFieldProps,
+      MuiOtpInputTextFieldOwnerState
+    >
+    separator?: SlotPropsOf<SeparatorProps, MuiOtpInputOwnerState>
+  }
 }
 
-export type MuiOtpInputProps = BoxProps & BaseMuiOtpInputProps
+export type MuiOtpInputOwnerState = MuiOtpInputProps & {
+  value: string
+  length: number
+  disabled: boolean
+}
+
+export type MuiOtpInputTextFieldOwnerState = MuiOtpInputOwnerState & {
+  index: number
+}
