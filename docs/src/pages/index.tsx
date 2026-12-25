@@ -29,7 +29,7 @@ const HomepageHeader = () => {
           .
         </p>
         <MuiOtpInput
-          TextFieldsProps={{ placeholder: '-' }}
+          slotProps={{ textField: { placeholder: '-' } }}
           value={otp}
           length={6}
           onChange={handleChange}
