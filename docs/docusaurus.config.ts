@@ -7,13 +7,8 @@ export default {
   tagline: 'An OTP input designed for the React library MUI',
   url: 'https://viclafouch.github.io',
   baseUrl: '/mui-otp-input/',
-  onBrokenLinks: 'throw',
+  future: { v4: true },
   favicon: 'img/favicon.ico',
-  markdown: {
-    hooks: {
-      onBrokenMarkdownLinks: 'warn'
-    }
-  },
   organizationName: 'viclafouch',
   projectName: 'mui-otp-input',
   deploymentBranch: 'gh-pages',
@@ -42,9 +37,7 @@ export default {
 
   themeConfig: {
     colorMode: {
-      defaultMode: 'dark',
-      disableSwitch: false,
-      respectPrefersColorScheme: false
+      defaultMode: 'dark'
     },
     navbar: {
       title: 'MUI OTP input',

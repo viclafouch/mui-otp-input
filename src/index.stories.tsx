@@ -1,45 +1,46 @@
 import React from 'react'
 import { action } from 'storybook/actions'
-import { createTheme, ThemeProvider } from '@mui/material'
-import type { Meta, StoryFn } from '@storybook/react-vite'
-import { MuiOtpInput } from './index'
+import preview from '@storybook-config/preview'
+import { MuiOtpInput, type MuiOtpInputProps } from './index'
 
-export default {
+const GROUP_SIZE = 4
+
+const meta = preview.meta({
   title: 'MuiOtpInput',
   component: MuiOtpInput
-} satisfies Meta<typeof MuiOtpInput>
+})
 
-const theme = createTheme()
+type ControlledOtpInputProps = MuiOtpInputProps
 
-const handleComplete = (finalValue: string) => {
-  action('onCompete')(finalValue)
-}
-
-export const Primary: StoryFn<typeof MuiOtpInput> = () => {
-  const [value, setValue] = React.useState<string>('123456')
-
-  const handleChange = (newValue: string) => {
-    setValue(newValue)
-  }
+const ControlledOtpInput = (props: ControlledOtpInputProps) => {
+  const [value, setValue] = React.useState('')
 
   return (
-    <ThemeProvider theme={theme}>
-      <MuiOtpInput
-        length={5}
-        // oxlint-disable-next-line jsx-a11y/no-autofocus -- intentional for story demo
-        autoFocus
-        sx={{ width: 300, gap: 1 }}
-        onComplete={handleComplete}
-        TextFieldsProps={(index: number) => {
-          return {
-            type: 'text',
-            size: 'medium',
-            placeholder: String(index)
-          }
-        }}
-        value={value}
-        onChange={handleChange}
-      />
-    </ThemeProvider>
+    <MuiOtpInput
+      {...props}
+      onComplete={(code) => {
+        action('onComplete')(code)
+      }}
+      value={value}
+      onChange={setValue}
+    />
   )
 }
+
+export const Primary = meta.story({
+  args: { length: 6, sx: { maxWidth: 400, gap: 1 } },
+  render: (args) => {
+    return <ControlledOtpInput {...args} />
+  }
+})
+
+export const Groups = meta.story({
+  args: {
+    groups: [GROUP_SIZE, GROUP_SIZE],
+    separator: '-',
+    sx: { maxWidth: 500, gap: 1 }
+  },
+  render: (args) => {
+    return <ControlledOtpInput {...args} />
+  }
+})

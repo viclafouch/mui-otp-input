@@ -4,17 +4,37 @@ sidebar_position: 2
 
 # API Reference
 
-This article discusses the API and props of **MuiOtpInput**. Props are defined within `MuiOtpInputProps`.
+The props are defined within `MuiOtpInputProps`.
 
 ## `value`
 
-- Type: `string` | `undefined`
-- Default: `''`
+- Type: `string`
+- Default: `undefined`: the component keeps its own value
+
+Start a controlled value at `''`, not at `undefined`.
 
 ```tsx
 <MuiOtpInput />
 <MuiOtpInput value="A3B7" />
 ```
+
+## `defaultValue`
+
+- Type: `string`
+- Default: `''`
+
+The first value of a component that keeps its own value, without [`value`](#value).
+
+```tsx
+<MuiOtpInput name="code" defaultValue="12" />
+```
+
+## `name`
+
+- Type: `string`
+- Default: `undefined`
+
+The name under which the form receives the whole code.
 
 ## `onChange`
 
@@ -24,7 +44,6 @@ This article discusses the API and props of **MuiOtpInput**. Props are defined w
 Gets called once the user updates one of the inputs.
 
 ```tsx
-
 const handleChange = (value) => {
   /**
   value: "A"
@@ -45,16 +64,54 @@ Choose the number of inputs to display, it also represents the length of the fin
 <MuiOtpInput length={6} />
 ```
 
+## `groups`
+
+- Type: `readonly number[]`
+- Default: `undefined`
+
+Splits the inputs into groups, with a [separator](#separator) between them. The sum of the groups replaces [`length`](#length).
+
+```tsx
+// [ ] [ ] [ ] [ ] - [ ] [ ] [ ] [ ]
+<MuiOtpInput groups={[4, 4]} />
+```
+
+The value never contains the separator. The user can type or paste both forms, `12345678` and `1234-5678`. If your server expects the separator, add it when you send the code:
+
+```tsx
+const code = `${value.slice(0, 4)}-${value.slice(4)}`
+```
+
+## `separator`
+
+- Type: `React.ReactNode`
+- Default: `'-'`
+
+What to display between two [groups](#groups).
+
+```tsx
+<MuiOtpInput groups={[3, 3]} separator="·" />
+```
+
+## `disabled`
+
+- Type: `boolean`
+- Default: `false`
+
+Disables every input. To disable some of them, use [`slotProps.textField`](/docs/css/#slotprops).
+
+```tsx
+<MuiOtpInput disabled />
+```
 
 ## `onComplete`
 
 - Type: `(value: string) => void`
 - Default: `undefined`
 
-Gets called once the user has filled all inputs.
+Gets called once every input is filled, and on the first render when the value is already complete.
 
 ```tsx
-
 const handleComplete = (value) => {
   /**
   value: "ABCD"
@@ -66,16 +123,14 @@ const handleComplete = (value) => {
 
 ## `onBlur`
 
-- Type: `((value: string, isCompleted: boolean) => void) | undefined`
+- Type: `(value: string, isCompleted: boolean) => void`
 - Default: `undefined`
 
-
-Unlike the normal type of a `TextField['onBlur']` prop, here it only triggers when no input of the component is focused.
+Gets called once the focus leaves the whole component, not at each input.
 
 ```tsx
 <MuiOtpInput onBlur={() => console.log('no input of the component is focused')} />
 ```
-
 
 ## `autoFocus`
 
@@ -88,51 +143,21 @@ Choose to auto focus the first input.
 <MuiOtpInput autoFocus />
 ```
 
-
 ## `validateChar`
 
-- Type: `(value: string, index: number) => boolean`
-- Default: `() => true`
+- Type: `(character: string, index: number) => boolean`
+- Default: `undefined`
 
-A function that validates each character during keyPress / paste events. If a user fills in an invalid character (like a letter instead of a number), it will not be displayed.
+Validates each character that is typed, pasted or filled by the browser. A refused character is not displayed.
 
 ```tsx
-
-export function matchIsNumeric(text) {
-  const isNumber = typeof text === 'number'
-  const isString = matchIsString(text)
-  return (isNumber || (isString && text !== '')) && !isNaN(Number(text))
-}
-
-const validateChar = (value, index) => {
-  return matchIsNumeric(value)
+const validateChar = (character, index) => {
+  return /\d/.test(character)
 }
 
 <MuiOtpInput length={4} validateChar={validateChar} />
 ```
 
-## `TextFieldsProps`
+## `slots`, `slotProps`, `classes`
 
-While not explicitly documented, the props of the MUI **[TextField](https://mui.com/material-ui/api/text-field/)** component can be used for each `TextField`.
-
-```jsx
-<MuiOtpInput TextFieldsProps={{ disabled: true, size: 'small' }} />
-```
-
-OR if you want to pass different props depending of the index.
-
-```jsx
-<MuiOtpInput TextFieldsProps={(index) => ({ size: 'small', placeholder: String(index) })}  />
-```
-
-## `placeholder`
-
-- Type: `string` | `undefined` | `(index: number) => string | undefined`
-- Default: `undefined`
-
-Unlike the normal type of a `TextField`, here you can manage a distinct placeholder for each field.
-
-```tsx
-<MuiOtpInput TextFieldsProps={{ placeholder: '-' }} />
-<MuiOtpInput TextFieldsProps={{ placeholder: (index) => `i-${index}` }} />
-```
+See [Customization](/docs/css/).
