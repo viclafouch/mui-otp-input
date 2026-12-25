@@ -107,7 +107,7 @@ const handleChange = (value) => {
 - Type: `number`
 - Default: `4`
 
-Choose the number of inputs to display, it also represents the length of the final value.
+The number of inputs, which is also the length of the value.
 
 ```tsx
 <MuiOtpInput length={6} />
@@ -186,7 +186,7 @@ Gets called once the focus leaves the whole component, not at each input.
 - Type: `boolean`
 - Default: `false`
 
-Choose to auto focus the first input.
+Gives the focus to the first input when the component appears.
 
 ```tsx
 <MuiOtpInput autoFocus />
@@ -324,8 +324,6 @@ declare module '@mui/material/styles' {
 
 `MuiOtpInput` also accepts the props of the MUI [Box](https://mui.com/material-ui/api/box/), except `children`.
 
-#### Example
-
 ```jsx
 <MuiOtpInput sx={{ gap: 5 }} />
 ```
@@ -387,7 +385,8 @@ const App = () => {
   )
 }
 ```
-[![Edit on CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/s/react-hook-form-with-mui-one-time-password-input-651h4g?theme=dark)
+
+[![Open in CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/s/react-hook-form-with-mui-one-time-password-input-651h4g?theme=dark)
 
 ---
 

@@ -58,7 +58,7 @@ const handleChange = (value) => {
 - Type: `number`
 - Default: `4`
 
-Choose the number of inputs to display, it also represents the length of the final value.
+The number of inputs, which is also the length of the value.
 
 ```tsx
 <MuiOtpInput length={6} />
@@ -137,7 +137,7 @@ Gets called once the focus leaves the whole component, not at each input.
 - Type: `boolean`
 - Default: `false`
 
-Choose to auto focus the first input.
+Gives the focus to the first input when the component appears.
 
 ```tsx
 <MuiOtpInput autoFocus />
