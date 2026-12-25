@@ -2,7 +2,7 @@
   display: flex;
 }
 
-.MuiOtpInput-Box {
+.MuiOtpInput-root {
   max-width: 430px;
   margin: auto;
   gap: 13px !important;
