@@ -258,7 +258,11 @@ describe('components/MuiOtpInput', () => {
       MuiButton: {},
       MuiOtpInput: {
         defaultProps: { length: 6 },
-        variants: [{ props: { length: 6 }, style: { gap: '3px' } }]
+        styleOverrides: {
+          root: {
+            variants: [{ props: { length: 6 }, style: { gap: '3px' } }]
+          }
+        }
       }
     }
     const theme = createTheme({ components })

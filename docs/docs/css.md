@@ -72,10 +72,12 @@ const theme = createTheme({
     MuiOtpInput: {
       defaultProps: { length: 6 },
       styleOverrides: {
-        root: { maxWidth: 400 },
+        root: {
+          maxWidth: 400,
+          variants: [{ props: { disabled: true }, style: { opacity: 0.5 } }]
+        },
         separator: { fontWeight: 700 }
-      },
-      variants: [{ props: { disabled: true }, style: { opacity: 0.5 } }]
+      }
     }
   }
 })
@@ -84,7 +86,7 @@ const theme = createTheme({
 In TypeScript, declare the component once in your app, as [MUI does for a custom component](https://mui.com/material-ui/customization/creating-themed-components/#typescript):
 
 ```ts
-import type { ComponentsOverrides, ComponentsVariants, Theme } from '@mui/material/styles'
+import type { ComponentsOverrides, Theme } from '@mui/material/styles'
 import type { MuiOtpInputProps } from 'mui-one-time-password-input'
 
 declare module '@mui/material/styles' {
@@ -100,7 +102,6 @@ declare module '@mui/material/styles' {
     MuiOtpInput?: {
       defaultProps?: ComponentsPropsList['MuiOtpInput']
       styleOverrides?: ComponentsOverrides<Omit<Theme, 'components'>>['MuiOtpInput']
-      variants?: ComponentsVariants['MuiOtpInput']
     }
   }
 }
