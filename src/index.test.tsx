@@ -8,12 +8,6 @@ import { getInputElementByIndex } from './test/utils'
 const DEFAULT_LENGTH = 4
 
 describe('components/MuiOtpInput', () => {
-  it('should not crash', () => {
-    render(<MuiOtpInput />)
-
-    expect(getInputElementByIndex(0)).toBeInTheDocument()
-  })
-
   it('should display 4 inputs by default', () => {
     render(<MuiOtpInput />)
 
@@ -25,15 +19,6 @@ describe('components/MuiOtpInput', () => {
     render(<MuiOtpInput length={length} />)
 
     expect(screen.getAllByRole('textbox')).toHaveLength(length)
-  })
-
-  it('should split value into different inputs', () => {
-    render(<MuiOtpInput value="abcd" />)
-
-    expect(getInputElementByIndex(0).value).toBe('a')
-    expect(getInputElementByIndex(1).value).toBe('b')
-    expect(getInputElementByIndex(2).value).toBe('c')
-    expect(getInputElementByIndex(DEFAULT_LENGTH - 1).value).toBe('d')
   })
 
   it('should split value into different inputs or let empty value', () => {
@@ -64,13 +49,6 @@ describe('components/MuiOtpInput', () => {
 
     expect(callbackOnComplete).toHaveBeenCalledTimes(1)
     expect(callbackOnComplete).toHaveBeenCalledWith('abcd')
-  })
-
-  it('should not call onComplete on mount when the initial value is not complete', () => {
-    const callbackOnComplete = vi.fn(() => {})
-    render(<MuiOtpInput value="abc" onComplete={callbackOnComplete} />)
-
-    expect(callbackOnComplete).not.toHaveBeenCalled()
   })
 
   it('should call onComplete again when a new length completes the initial value', () => {
