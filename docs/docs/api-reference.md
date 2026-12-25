@@ -1,4 +1,5 @@
 ---
+description: Every prop of MuiOtpInput, with its type, its default and an example.
 sidebar_position: 2
 ---
 
@@ -98,7 +99,7 @@ What to display between two [groups](#groups).
 - Type: `boolean`
 - Default: `false`
 
-Disables every input. To disable some of them, use [`slotProps.textField`](/docs/css/#slotprops).
+Disables every input. To disable some of them, use [`slotProps.textField`](./css.md#slotprops).
 
 ```tsx
 <MuiOtpInput disabled />
@@ -160,4 +161,4 @@ const validateChar = (character, index) => {
 
 ## `slots`, `slotProps`, `classes`
 
-See [Customization](/docs/css/).
+See [Customization](./css.md).

@@ -1,4 +1,5 @@
 ---
+description: Use MuiOtpInput with its types, in a complete example.
 sidebar_position: 3
 ---
 

@@ -1,4 +1,5 @@
 ---
+description: The props of the MUI Box that MuiOtpInput accepts, and those it refuses.
 sidebar_position: 4
 ---
 
