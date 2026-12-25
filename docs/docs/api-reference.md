@@ -4,12 +4,14 @@ sidebar_position: 2
 
 # API Reference
 
-This article discusses the API and props of **MuiOtpInput**. Props are defined within `MuiOtpInputProps`.
+The props are defined within `MuiOtpInputProps`.
 
 ## `value`
 
-- Type: `string` | `undefined`
-- Default: `''`
+- Type: `string`
+- Default: `undefined`: the component keeps its own value
+
+Start a controlled value at `''`, not at `undefined`.
 
 ```tsx
 <MuiOtpInput />
@@ -24,8 +26,15 @@ This article discusses the API and props of **MuiOtpInput**. Props are defined w
 The first value of a component that keeps its own value, without [`value`](#value).
 
 ```tsx
-<MuiOtpInput name="code" defaultValue={'12'} />
+<MuiOtpInput name="code" defaultValue="12" />
 ```
+
+## `name`
+
+- Type: `string`
+- Default: `undefined`
+
+The name under which the form receives the whole code.
 
 ## `onChange`
 
@@ -55,10 +64,9 @@ Choose the number of inputs to display, it also represents the length of the fin
 <MuiOtpInput length={6} />
 ```
 
-
 ## `groups`
 
-- Type: `number[]`
+- Type: `readonly number[]`
 - Default: `undefined`
 
 Splits the inputs into groups, with a [separator](#separator) between them. The sum of the groups replaces [`length`](#length).
@@ -101,7 +109,7 @@ Disables every input. To disable some of them, use [`slotProps.textField`](/docs
 - Type: `(value: string) => void`
 - Default: `undefined`
 
-Gets called once the user has filled all inputs.
+Gets called once every input is filled, and on the first render when the value is already complete.
 
 ```tsx
 const handleComplete = (value) => {
@@ -115,16 +123,14 @@ const handleComplete = (value) => {
 
 ## `onBlur`
 
-- Type: `((value: string, isCompleted: boolean) => void) | undefined`
+- Type: `(value: string, isCompleted: boolean) => void`
 - Default: `undefined`
 
-
-Unlike the normal type of a `TextField['onBlur']` prop, here it only triggers when no input of the component is focused.
+Gets called once the focus leaves the whole component, not at each input.
 
 ```tsx
 <MuiOtpInput onBlur={() => console.log('no input of the component is focused')} />
 ```
-
 
 ## `autoFocus`
 
@@ -137,17 +143,16 @@ Choose to auto focus the first input.
 <MuiOtpInput autoFocus />
 ```
 
-
 ## `validateChar`
 
-- Type: `(value: string, index: number) => boolean`
-- Default: `() => true`
+- Type: `(character: string, index: number) => boolean`
+- Default: `undefined`
 
-A function that validates each character during keyPress / paste events. If a user fills in an invalid character (like a letter instead of a number), it will not be displayed.
+Validates each character that is typed, pasted or filled by the browser. A refused character is not displayed.
 
 ```tsx
-const validateChar = (value, index) => {
-  return /\d/.test(value)
+const validateChar = (character, index) => {
+  return /\d/.test(character)
 }
 
 <MuiOtpInput length={4} validateChar={validateChar} />

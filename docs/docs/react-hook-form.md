@@ -4,7 +4,7 @@ sidebar_position: 7
 
 # React Hook Form
 
-Here an example if you want to plug `MuiOtpInput` to your form using [React Hook Form](https://react-hook-form.com/).
+`MuiOtpInput` in a form of [React Hook Form](https://react-hook-form.com/):
 
 ```tsx
 import React from 'react'

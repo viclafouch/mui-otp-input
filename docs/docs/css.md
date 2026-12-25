@@ -37,7 +37,7 @@ The props of a slot, as an object or as a function. The function receives the `o
 
 ## `slots`
 
-A component that replaces the one of a slot. It receives the props of the slot and its `ownerState`, except for an icon, which receives the props of an [SvgIcon](https://mui.com/material-ui/api/svg-icon/).
+A component that replaces the one of a slot. It receives the props of the slot and its `ownerState`.
 
 ## Classes
 

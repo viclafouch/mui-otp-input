@@ -4,9 +4,7 @@ sidebar_position: 3
 
 # TypeScript
 
-This package is written in **TypeScript**. So you don't need to create your own types. Here an example if you use **TypeScript**.
-
-**Nota bene**: Props are defined within the `MuiOtpInputProps` type.
+The package ships its types. The props are defined within the `MuiOtpInputProps` type.
 
 ```tsx
 import React from 'react'
@@ -20,7 +18,7 @@ const MyComponent = () => {
   }
 
   const handleComplete = (finalValue: string) => {
-    fetch('...')
+    console.log(finalValue)
   }
 
   return (
