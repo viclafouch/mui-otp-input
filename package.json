@@ -1,6 +1,6 @@
 {
   "name": "mui-one-time-password-input",
-  "version": "8.0.0",
+  "version": "8.0.1",
   "description": "A One-Time Password input designed for the React library MUI",
   "keywords": [
     "form",
