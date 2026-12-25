@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="https://viclafouch.github.io/mui-otp-input/img/logo.svg" height="80" alt="" />
   <h1>MUI OTP input</h1>
   <p>A one-time password input for <a href="https://mui.com/">MUI</a></p>
   <img src="https://github.com/viclafouch/mui-otp-input/blob/main/mui-otp-input.gif" width="100%" alt="The one-time password input in use" />
