@@ -51,6 +51,14 @@ function getCode() {
     .join('|')
 }
 
+function placeCaretAtEnd(position: number) {
+  const element = getCell(position).element()
+
+  if (element instanceof HTMLInputElement) {
+    element.setSelectionRange(element.value.length, element.value.length)
+  }
+}
+
 async function pasteInCell(position: number, text: string) {
   const source = page.getByLabelText('Clipboard source')
   await source.fill(text)
@@ -103,6 +111,21 @@ describe('components/MuiOtpInput', () => {
 
     expect(handleComplete).toHaveBeenCalledTimes(1)
     expect(handleComplete).toHaveBeenCalledWith('abc')
+  })
+
+  it('should not call onComplete with an initial value that the user erased', async () => {
+    const handleComplete = vi.fn(() => {})
+    const { rerender } = await render(
+      <MuiOtpInput defaultValue="12" length={3} onComplete={handleComplete} />
+    )
+    await getCell(2).click()
+    await userEvent.keyboard('{Backspace}')
+    await rerender(
+      <MuiOtpInput defaultValue="12" length={2} onComplete={handleComplete} />
+    )
+
+    expect(getCode()).toBe('1|')
+    expect(handleComplete).not.toHaveBeenCalled()
   })
 
   it('should not call onComplete when only the value prop changes', async () => {
@@ -165,6 +188,80 @@ describe('components/MuiOtpInput', () => {
     await pasteInCell(2, 'b23')
 
     expect(getCode()).toBe('1|2|3|')
+  })
+
+  it('should keep a character when a refused one is typed over it', async () => {
+    const handleChange = vi.fn(() => {})
+    await render(
+      <ControlledOtpInput
+        value="1234"
+        onChange={handleChange}
+        validateChar={(character) => {
+          return /\d/u.test(character)
+        }}
+      />
+    )
+    await getCell(1).click()
+    await userEvent.keyboard('a')
+
+    expect(getCode()).toBe('1|2|3|4')
+    expect(handleChange).not.toHaveBeenCalled()
+
+    await userEvent.keyboard('9')
+
+    expect(getCode()).toBe('9|2|3|4')
+  })
+
+  it('should paste every accepted character of a longer text', async () => {
+    await render(
+      <ControlledOtpInput
+        length={6}
+        validateChar={(character) => {
+          return /\d/u.test(character)
+        }}
+      />
+    )
+    await pasteInCell(1, 'Code: 123-456')
+
+    expect(getCode()).toBe('1|2|3|4|5|6')
+  })
+
+  it('should validate a character at the index where it is displayed', async () => {
+    await render(
+      <ControlledOtpInput
+        validateChar={(character, index) => {
+          return /^(?:0[a-z]|[123]\d)$/u.test(`${index}${character}`)
+        }}
+      />
+    )
+    await getCell(THIRD).click()
+    await userEvent.keyboard('5')
+
+    expect(getCode()).toBe('|||')
+
+    await pasteInCell(1, '12a34')
+
+    expect(getCode()).toBe('a|3|4|')
+  })
+
+  it('should keep the code when a character is typed beside the first one', async () => {
+    await render(<ControlledOtpInput value="1234" />)
+    await getCell(1).click()
+    placeCaretAtEnd(1)
+    await userEvent.keyboard('9')
+
+    expect(getCode()).toBe('1|2|3|4')
+  })
+
+  it('should fill the second input when a character is typed beside the first one', async () => {
+    await render(<ControlledOtpInput />)
+    await getCell(1).click()
+    await userEvent.keyboard('1')
+    await getCell(1).click()
+    placeCaretAtEnd(1)
+    await userEvent.keyboard('2')
+
+    expect(getCode()).toBe('1|2||')
   })
 
   it('should delete the characters one by one with Backspace', async () => {
@@ -328,13 +425,16 @@ describe('components/MuiOtpInput groups', () => {
     expect(handleChange).toHaveBeenLastCalledWith('1234')
   })
 
-  it('should ignore the separator when it is typed', async () => {
-    await render(<ControlledOtpInput groups={[2, 2]} />)
-    await getCell(1).click()
-    await userEvent.keyboard('12-34')
+  it.each(['-', '·', <span key="separator">/</span>])(
+    'should ignore the dash that is typed with %s',
+    async (separator) => {
+      await render(<ControlledOtpInput groups={[2, 2]} separator={separator} />)
+      await getCell(1).click()
+      await userEvent.keyboard('12-34')
 
-    expect(getCode()).toBe('1|2|3|4')
-  })
+      expect(getCode()).toBe('1|2|3|4')
+    }
+  )
 
   it('should paste a code written with its separator and spaces', async () => {
     await render(<ControlledOtpInput groups={[2, 2]} />)

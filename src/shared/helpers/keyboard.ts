@@ -25,3 +25,7 @@ export function getIndexOfNavigationKey(
       return undefined
   }
 }
+
+export function matchIsTypedCharacter(event: Event): boolean {
+  return event instanceof InputEvent && event.data?.length === 1
+}
