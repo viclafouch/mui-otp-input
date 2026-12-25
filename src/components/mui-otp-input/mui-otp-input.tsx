@@ -17,10 +17,14 @@ import {
   cleanPastedCode,
   getCharacters,
   getCompletion,
+  insertText,
   matchIsEndOfGroup,
-  mergeCharactersFromIndex
+  matchIsSeparator
 } from '@shared/helpers/code'
-import { getIndexOfNavigationKey } from '@shared/helpers/keyboard'
+import {
+  getIndexOfNavigationKey,
+  matchIsTypedCharacter
+} from '@shared/helpers/keyboard'
 import { joinClassNames, resolveSlotProps } from '@shared/helpers/slots'
 import { useFormReset } from '@shared/hooks/use-form-reset'
 import type {
@@ -74,21 +78,17 @@ export const MuiOtpInput = (inProps: MuiOtpInputProps) => {
   const rootRef = React.useRef<HTMLDivElement>(null)
   const handleRootRef = useForkRef(rootRef, ref)
   const inputElementsRef = React.useRef<(HTMLInputElement | null)[]>([])
-  const initialValueRef = React.useRef(value)
-  const handleInitialCompletion = useEventCallback((finalValue: string) => {
-    onComplete?.(finalValue)
+  const handleLengthChange = useEventCallback((newLength: number) => {
+    const { isCompleted, finalValue } = getCompletion(value, newLength)
+
+    if (isCompleted) {
+      onComplete?.(finalValue)
+    }
   })
 
   React.useEffect(() => {
-    const { isCompleted, finalValue } = getCompletion(
-      initialValueRef.current,
-      length
-    )
-
-    if (isCompleted) {
-      handleInitialCompletion(finalValue)
-    }
-  }, [length, handleInitialCompletion])
+    handleLengthChange(length)
+  }, [length, handleLengthChange])
 
   React.useLayoutEffect(() => {
     if (autoFocus) {
@@ -111,7 +111,8 @@ export const MuiOtpInput = (inProps: MuiOtpInputProps) => {
   }
 
   const matchIsCharValid = (character: string, index: number) => {
-    const isSeparator = Boolean(groups) && character === separator
+    const isSeparator =
+      Boolean(groups) && matchIsSeparator(character, separator)
 
     return !isSeparator && (!validateChar || validateChar(character, index))
   }
@@ -131,19 +132,17 @@ export const MuiOtpInput = (inProps: MuiOtpInputProps) => {
   }
 
   const insertCode = (text: string, fromIndex: number) => {
-    const code = cleanPastedCode(text, groups ? separator : undefined)
+    const newCharacters = insertText({
+      characters,
+      text: cleanPastedCode(text, groups ? separator : undefined),
+      fromIndex,
+      matchIsCharValid
+    })
 
-    if (code === '') {
+    if (newCharacters.length === fromIndex) {
       return
     }
 
-    const newCharacters = mergeCharactersFromIndex(
-      characters,
-      code,
-      fromIndex
-    ).map((character, index) => {
-      return matchIsCharValid(character, index) ? character : ''
-    })
     const newValue = updateValue(newCharacters)
     selectCell(Math.min(newValue.length, length - 1))
   }
@@ -151,8 +150,10 @@ export const MuiOtpInput = (inProps: MuiOtpInputProps) => {
   const handleCellChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const text = event.target.value
     const index = getIndexOfElement(event.target)
-
-    const isAutofilledCode = index === 0 && text.length > 1
+    const isAutofilledCode =
+      index === 0 &&
+      text.length > 1 &&
+      (characters[1] === '' || !matchIsTypedCharacter(event.nativeEvent))
 
     if (isAutofilledCode) {
       insertCode(text, 0)
@@ -160,15 +161,22 @@ export const MuiOtpInput = (inProps: MuiOtpInputProps) => {
       return
     }
 
-    const typedCharacter = text[0] ?? ''
-    const character = matchIsCharValid(typedCharacter, index)
-      ? typedCharacter
-      : ''
+    const character = text[0] ?? ''
+    const indexToFill = characters[index] ? index : value.length
+
+    if (character !== '' && !matchIsCharValid(character, indexToFill)) {
+      queueMicrotask(() => {
+        selectCell(index)
+      })
+
+      return
+    }
+
     const newValue = updateValue(updateIndex(characters, index, character))
 
     if (character !== '') {
       selectCell(Math.min(newValue.length, index + 1))
-    } else if (typedCharacter === '' && newValue.length <= index) {
+    } else if (newValue.length <= index) {
       selectCell(index - 1)
     }
   }

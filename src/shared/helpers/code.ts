@@ -15,14 +15,30 @@ export function getCharacters(value: string, length: number): string[] {
   })
 }
 
-export function mergeCharactersFromIndex(
-  characters: readonly string[],
-  text: string,
+type InsertTextParams = {
+  characters: readonly string[]
+  text: string
   fromIndex: number
-): string[] {
-  return characters.map((character, index) => {
-    return index < fromIndex ? character : text[index - fromIndex] || ''
-  })
+  matchIsCharValid: (character: string, index: number) => boolean
+}
+
+export function insertText({
+  characters,
+  text,
+  fromIndex,
+  matchIsCharValid
+}: InsertTextParams): string[] {
+  const keptCharacters = characters.slice(0, fromIndex)
+
+  for (const character of text) {
+    const index = keptCharacters.length
+
+    if (index < characters.length && matchIsCharValid(character, index)) {
+      keptCharacters.push(character)
+    }
+  }
+
+  return keptCharacters
 }
 
 export function cleanPastedCode(
@@ -40,6 +56,13 @@ export function cleanPastedCode(
   return typeof separator === 'string'
     ? textWithoutDashes.replaceAll(separator.trim(), '')
     : textWithoutDashes
+}
+
+export function matchIsSeparator(
+  character: string,
+  separator: React.ReactNode
+): boolean {
+  return cleanPastedCode(character, separator) === ''
 }
 
 export function matchIsEndOfGroup(
