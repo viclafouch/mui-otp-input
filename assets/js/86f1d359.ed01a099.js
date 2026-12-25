@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkmui_one_time_password_input_docs=globalThis.webpackChunkmui_one_time_password_input_docs||[]).push([["240"],{4628(o){o.exports=JSON.parse('{"metadata":{"permalink":"/mui-otp-input/blog","page":1,"postsPerPage":10,"totalPages":1,"totalCount":0,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);
