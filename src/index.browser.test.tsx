@@ -1,4 +1,5 @@
 import React from 'react'
+import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
@@ -62,7 +63,6 @@ function placeCaretAtEnd(position: number) {
 async function pasteInCell(position: number, text: string) {
   const source = page.getByLabelText('Clipboard source')
   await source.fill(text)
-  await userEvent.dblClick(source)
   await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}')
   await userEvent.copy()
   await getCell(position).click()
@@ -323,9 +323,7 @@ describe('components/MuiOtpInput', () => {
     await render(<MuiOtpInput disabled />)
 
     await expect.element(getCell(1)).toBeDisabled()
-    expect(
-      page.getByRole('textbox', { disabled: false }).elements()
-    ).toHaveLength(0)
+    expect(page.getByRole('textbox', { disabled: false })).toHaveLength(0)
   })
 
   it('should resolve the slotProps functions of the consumer', async () => {
@@ -413,7 +411,7 @@ describe('components/MuiOtpInput groups', () => {
     await render(<MuiOtpInput groups={[1, 2, 2]} separator="·" />)
 
     expect(getCode()).toBe('||||')
-    expect(page.getByText('·').elements()).toHaveLength(2)
+    expect(page.getByText('·')).toHaveLength(2)
   })
 
   it('should type across the groups, with no separator in the value', async () => {
@@ -441,5 +439,33 @@ describe('components/MuiOtpInput groups', () => {
     await pasteInCell(1, ' 12 - 34 ')
 
     expect(getCode()).toBe('1|2|3|4')
+  })
+
+  it('should meet accessibility standard WCAG 2.2 AAA', async () => {
+    const { container } = await render(
+      <>
+        <MuiOtpInput value="12" />
+        <MuiOtpInput groups={[2, 2]} separator="·" />
+      </>
+    )
+    const results = await axe.run(container, {
+      runOnly: {
+        type: 'tag',
+        values: [
+          'wcag2a',
+          'wcag2aa',
+          'wcag2aaa',
+          'wcag21a',
+          'wcag21aa',
+          'wcag21aaa',
+          'wcag22a',
+          'wcag22aa',
+          'wcag22aaa'
+        ]
+      },
+      rules: { 'color-contrast-enhanced': { enabled: false } }
+    })
+
+    expect(results.violations).toStrictEqual([])
   })
 })
