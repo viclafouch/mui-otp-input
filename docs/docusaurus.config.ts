@@ -51,7 +51,7 @@ export default {
     navbar: {
       title: 'MUI OTP input',
       logo: {
-        alt: 'MUI otp input',
+        alt: 'MUI OTP input',
         src: 'img/logo.svg'
       },
       items: [
